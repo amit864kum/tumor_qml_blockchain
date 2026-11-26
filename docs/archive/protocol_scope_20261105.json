@@ -1,0 +1,32 @@
+{
+  "name": "TFBI-HQML",
+  "protocol_version": "1.0",
+  "created": "2026-11-05",
+  "status": "PLANNED_NOT_EXECUTED",
+  "main_research_question": "Does M8 improve macro-F1 and robustness over matched classical M7 on audited four-class brain MRI data?",
+  "dataset": {
+    "primary": "BRISC",
+    "source_patient_independence": "unverified_pending_provenance_audit",
+    "external_candidate": "BDNeuro-MRI v9, conditional only",
+    "approved_split": "NONE_YET",
+    "verified_same_scan_masks": "NONE_YET"
+  },
+  "backbones": ["resnet50", "efficientnet_b0", "mobilenet_v2"],
+  "variants": ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"],
+  "seeds": [17, 29, 53],
+  "n_planned_core_runs": 72,
+  "primary_comparison": {"backbone": "resnet50", "quantum_variant": "M8", "classical_control": "M7"},
+  "primary_measure": "held-out macro_f1 (one final locked evaluation)",
+  "development_measure": "validation macro_f1",
+  "additional_control": "perturbed-example cross-entropy only, without JS/representation regularizer",
+  "constraints": [
+    "no unapproved dataset splits",
+    "no duplicate/recovered-patient group across splits",
+    "no automatic cross-task image-mask pairing",
+    "no tuning on locked internal or external tests",
+    "no synthetic smoke results labeled as BRISC",
+    "no assumed quantum advantage",
+    "no medical prescription from MRI predictions"
+  ],
+  "real_results": "NONE"
+}

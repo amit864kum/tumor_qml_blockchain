@@ -1,0 +1,32 @@
+# Python and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+.env
+.env.*
+!.env.example
+
+# Local research artifacts. Keep the reproducibility scripts and curated source text.
+/data/*
+!/data/e02/
+/data/e02/*
+!/data/e02/*.py
+!/data/e03/
+/data/e03/*
+!/data/e03/*.py
+!/data/clinical_knowledge_base/
+/data/clinical_knowledge_base/*
+!/data/clinical_knowledge_base/sources.json
+/experiments/runs/
+/docs/submission/author_declarations.json
+/_backup_pre_reconciliation_*/
+/output/
+/tmp/
+*.pt
+*.pth
+*.pt.tmp
+*.log
+*.zip

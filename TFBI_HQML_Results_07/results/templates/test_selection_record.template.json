@@ -1,0 +1,18 @@
+{
+  "manifest_sha256": "REPLACE_WITH_APPROVED_MANIFEST_SHA256",
+  "config_sha256": "REPLACE_WITH_FROZEN_CONFIG_SHA256",
+  "preselected_run_ids": [
+    "resnet50_M7_seed17",
+    "resnet50_M8_seed17",
+    "resnet50_M7_seed29",
+    "resnet50_M8_seed29",
+    "resnet50_M7_seed53",
+    "resnet50_M8_seed53"
+  ],
+  "checkpoint_sha256_by_run": {},
+  "stress_settings": [],
+  "locked_before_test": false,
+  "reviewer": "",
+  "signed_utc": "",
+  "note": "Copy and complete before test access. Include the exact SHA-256 of each selected checkpoint and the development-approved stress setting IDs. Add any selected augmentation-only runs and their hashes."
+}

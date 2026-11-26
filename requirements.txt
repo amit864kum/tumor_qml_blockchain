@@ -1,0 +1,40 @@
+# TFBI-HQML — Supporting File 01: Python dependencies
+# Proposed baseline environment: Python 3.11 or 3.12.
+# Designed for BRISC image audit, PyTorch CNNs, PennyLane VQC,
+# mask-guided augmentation, and reproducible evaluation.
+# Install in a clean environment: python -m pip install -r requirements.txt
+# The PyTorch package pair is intentional; GPU-specific installation
+# may require selecting a CUDA wheel from https://pytorch.org/get-started/locally/
+# For IEEE reproducibility, save the tested environment with `pip freeze`
+# AFTER installation, smoke tests, and GPU checks.
+
+# Deep learning — compatible PyTorch / TorchVision pair
+torch==2.10.0
+torchvision==0.25.0
+
+# Quantum machine learning
+pennylane==0.45.1
+
+# Numerical computing and data handling
+numpy>=2.0,<3.0
+pandas>=2.2,<3.0
+scipy>=1.14,<2.0
+
+# Image handling, brain MRI masks, augmentation, and leakage audit
+Pillow>=11.0,<13.0
+opencv-python-headless>=4.11,<5.0
+scikit-image>=0.25,<0.27
+albumentations==2.0.8
+ImageHash>=4.3,<5.0
+
+# Training assessment and visualizations
+scikit-learn>=1.6,<1.9
+matplotlib>=3.9,<4.0
+tqdm>=4.66,<5.0
+
+# Experiment configuration and dataset download
+PyYAML>=6.0,<7.0
+kagglehub>=0.3,<1.0
+
+# Reproducibility / code verification
+pytest>=8.0,<10.0

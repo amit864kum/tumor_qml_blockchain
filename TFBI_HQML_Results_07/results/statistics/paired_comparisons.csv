@@ -1,0 +1,1 @@
+split,quantum_run_id,classical_run_id,n_samples,n_groups,delta_macro_f1,ci95_lower,ci95_upper,bootstrap_repetitions,bootstrap_seed,inference_unit,patient_independence_verified

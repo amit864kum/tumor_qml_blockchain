@@ -1,0 +1,11 @@
+{
+  "project": "TFBI-HQML",
+  "version": "07-v1",
+  "status": "TEMPLATES_ONLY_NO_REAL_EXPERIMENTAL_RESULTS",
+  "primary_comparison": "ResNet-50 M8 vs M7, same seed",
+  "final_test_status": "LOCKED_UNTIL_WRITTEN_PRESELECTION",
+  "measured_runs": 0,
+  "source_dataset": "BRISC pending audit",
+  "intended_external_dataset": "BDNeuro-MRI conditional provenance",
+  "synthetic_results_included": false
+}

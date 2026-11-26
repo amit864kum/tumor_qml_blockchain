@@ -1,0 +1,28 @@
+cite_key,theme,entry_type,title,year,doi,official_url
+Fateh2026BRISC,datasets,article,{BRISC}: Annotated Dataset for Brain Tumor Segmentation and Classification,2026,10.1038/s41597-026-06753-y,https://doi.org/10.1038/s41597-026-06753-y
+Hira2026BDNeuroMRI,datasets,misc,{BDNeuro-MRI}: A Bangladeshi Clinical Brain Tumor {MRI} Dataset for Four-Class Deep Learning Classification,2026,10.17632/zwr4ntf94j.9,https://data.mendeley.com/datasets/zwr4ntf94j/9
+Nickparvar2026BrainTumorMRI,datasets,misc,Brain Tumor {MRI} Dataset,2026,,https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset
+Cheng2015TumorRegion,datasets,article,Enhanced Performance of Brain Tumor Classification via Tumor Region Augmentation and Partition,2015,10.1371/journal.pone.0140381,https://doi.org/10.1371/journal.pone.0140381
+Duong2026LeakageAwareQML,closest-research,article,Does the Quantum Layer Help? A Leakage-Aware Benchmark of Hybrid Quantum--Classical Models for Brain Tumor {MRI} Classification,2026,10.3390/diagnostics16213485,https://doi.org/10.3390/diagnostics16213485
+Srivastava2026QuantumKernel,closest-research,article,Quantum Kernel-Driven Hybrid Neural Network for Brain Tumor Classification,2026,10.1109/ACCESS.2026.3677204,https://doi.org/10.1109/ACCESS.2026.3677204
+Liu2026DAREFUSE,closest-research,article,{DARE-FUSE}: Domain Aligned Evidence Guided Learning for Joint Brain Tumor {MRI} Segmentation and Classification,2026,10.1038/s41746-026-02365-3,https://doi.org/10.1038/s41746-026-02365-3
+Soliman2026HybridBrainMRI,closest-research,article,A Hybrid Quantum-Classical Framework for {MRI}-Based Deep Brain Tumor Segmentation and Classification,2026,10.1038/s41598-026-58823-1,https://doi.org/10.1038/s41598-026-58823-1
+Valarmathi2026EnhancedQuantum,closest-research,article,Enhanced Brain Tumour Prediction Using Quantum: A Hybrid Deep Learning Approach,2026,10.1038/s41598-026-51263-x,https://doi.org/10.1038/s41598-026-51263-x
+He2016ResNet,cnn,inproceedings,Deep Residual Learning for Image Recognition,2016,10.1109/CVPR.2016.90,https://doi.org/10.1109/CVPR.2016.90
+Tan2019EfficientNet,cnn,inproceedings,{EfficientNet}: Rethinking Model Scaling for Convolutional Neural Networks,2019,,https://proceedings.mlr.press/v97/tan19a.html
+Sandler2018MobileNetV2,cnn,inproceedings,{MobileNetV2}: Inverted Residuals and Linear Bottlenecks,2018,10.1109/CVPR.2018.00474,https://doi.org/10.1109/CVPR.2018.00474
+Schuld2019FeatureHilbertSpaces,quantum,article,Quantum Machine Learning in Feature Hilbert Spaces,2019,10.1103/PhysRevLett.122.040504,https://doi.org/10.1103/PhysRevLett.122.040504
+PerezSalinas2020Reuploading,quantum,article,Data Re-uploading for a Universal Quantum Classifier,2020,10.22331/q-2020-02-06-226,https://doi.org/10.22331/q-2020-02-06-226
+Bergholm2018PennyLane,quantum,misc,{PennyLane}: Automatic Differentiation of Hybrid Quantum-Classical Computations,2018,,https://arxiv.org/abs/1811.04968
+Zhou2021MixStyle,robustness,inproceedings,Domain Generalization with {MixStyle},2021,,https://openreview.net/forum?id=6xHJ37MVxxp
+Guo2017Calibration,reliability,inproceedings,On Calibration of Modern Neural Networks,2017,,https://proceedings.mlr.press/v70/guo17a.html
+Geifman2017Selective,reliability,inproceedings,Selective Classification for Deep Neural Networks,2017,,https://arxiv.org/abs/1705.08500
+Selvaraju2017GradCAM,explainability,inproceedings,{Grad-CAM}: Visual Explanations from Deep Networks via Gradient-Based Localization,2017,10.1109/ICCV.2017.74,https://doi.org/10.1109/ICCV.2017.74
+Milletari2016VNet,segmentation,inproceedings,{V-Net}: Fully Convolutional Neural Networks for Volumetric Medical Image Segmentation,2016,10.1109/3DV.2016.79,https://doi.org/10.1109/3DV.2016.79
+Rouzrokh2022DataHandling,data-integrity,article,Mitigating Bias in Radiology Machine Learning: 1. Data Handling,2022,10.1148/ryai.210290,https://doi.org/10.1148/ryai.210290
+Tejani2024CLAIM,reporting,article,Checklist for Artificial Intelligence in Medical Imaging ({CLAIM}): 2024 Update,2024,10.1148/ryai.240300,https://doi.org/10.1148/ryai.240300
+Weller2021EANOglioma,clinical-guidelines,article,{EANO} Guidelines on the Diagnosis and Treatment of Diffuse Gliomas of Adulthood,2021,10.1038/s41571-020-00447-z,https://doi.org/10.1038/s41571-020-00447-z
+Goldbrunner2021EANOmeningioma,clinical-guidelines,article,{EANO} Guideline on the Diagnosis and Management of Meningiomas,2021,10.1093/neuonc/noab150,https://doi.org/10.1093/neuonc/noab150
+Fleseriu2025PituitaryConsensus,clinical-guidelines,article,Pituitary Incidentaloma: A Pituitary Society International Consensus Guideline Statement,2025,10.1038/s41574-025-01134-8,https://doi.org/10.1038/s41574-025-01134-8
+PennyLaneTorchLayerDocs,software,misc,{qml.qnn.TorchLayer}: Converting a {QNode} to a {PyTorch} Layer,2026,,https://docs.pennylane.ai/en/stable/code/api/pennylane.qnn.TorchLayer.html
+IEEEConferenceTemplates,publishing,misc,Authoring Tools and Templates for Conferences,2026,,https://conferences.ieeeauthorcenter.ieee.org/write-your-paper/authoring-tools-and-templates/

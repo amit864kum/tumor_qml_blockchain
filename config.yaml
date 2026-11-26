@@ -1,0 +1,319 @@
+# TFBI-HQML | Supporting File 02 | Version 1.0 | 2026-11-05
+# Proposed experiment configuration, NOT experimental results.
+# Run a BRISC integrity/provenance audit and freeze accepted splits before training.
+# Relative paths are relative to the project root, not this YAML's directory.
+# This YAML is declarative: training scripts must explicitly implement its checks.
+# 2026-11-05 documentation reconciliation: paths aligned with the actual tooling and
+# comments added for tool defaults that differ from this protocol (see change_log.md).
+# No experimental setting was changed.
+
+project:
+  name: TFBI-HQML
+  protocol_version: '1.0'
+  task: four_class_brain_mri_classification
+  intended_use: research_only
+  language: python
+  publication_target: IEEE_conference
+  research_stage: planned_not_trained
+  primary_hypothesis: 'M8 vs M7: incremental effect of VQC with the same N1 losses'
+  seed_for_data_split: 20261105
+
+paths:
+  project_root: '.'
+  brisc_root: 'data/raw/brisc2025'
+  bdneuro_root: 'data/raw/bdneuro_mri_v9'
+  manifests_dir: 'data/manifests' # reviewed 03_dataset_audit.csv ledger
+  audit_dir: 'data/audit_output' # raw audit_brisc.py screening outputs
+  split_manifest: 'data/splits/brisc_grouped_v1.csv' # NOT generated yet; + .csv.sha256 + .summary.json
+  checkpoints_dir: 'experiments/runs' # per-run best.pt in experiments/runs/<run_id>/
+  metrics_dir: 'results/metrics'
+  figures_dir: 'results/figures'
+  experiment_logs_dir: 'experiments/runs' # run_spec.json, history.json, validation outputs per run
+  clinical_kb_dir: 'data/clinical_knowledge_base'
+
+dataset:
+  primary: brisc2025
+  external_candidate: bdneuro_mri_v9
+  brisc:
+    # Expected LOGICAL layout from Documentation 03; confirm against extracted release.
+    classification_train: 'classification_task/train'
+    classification_original_test: 'classification_task/test'
+    segmentation_train_images: 'segmentation_task/train/images'
+    segmentation_train_masks: 'segmentation_task/train/masks'
+    segmentation_original_test_images: 'segmentation_task/test/images'
+    segmentation_original_test_masks: 'segmentation_task/test/masks'
+    manifest_csv: 'manifest.csv'
+    expected_published_classification_images: 6000 # verify actual files
+    expected_published_segmentation_pairs: 4793 # a SEPARATE task, not automatic class-image pairs
+    classification_mask_links: verified_only
+    allow_auxiliary_segmentation_training_if_label_trusted: true
+    disallow_test_group_segmentation_exposure: true
+  bdneuro:
+    version: 9
+    use_as_external_test: conditional_on_independence_audit
+    never_train_or_tune_on_external: true
+    expected_published_images: 5941 # verify after download
+  labels:
+    # Internal class IDs. Verify mapping against the BRISC manifest and folders.
+    glioma: 0
+    meningioma: 1
+    pituitary: 2
+    no_tumor: 3
+    note: 'no_tumor means the dataset non-tumorous label; not proof of a healthy MRI'
+  image_modality: '2D contrast-enhanced T1-weighted MRI (verify per source)'
+  confidence_in_patient_independence: unknown_until_proven
+
+data_audit:
+  required_before_training: true
+  block_training_until_reviewed: true
+  sha256_original_files: true
+  sha256_decoded_pixel_arrays: true
+  phash:
+    enabled: true
+    hamming_distance_candidate_threshold: 6 # screening only; NOT automatic identity proof. audit_brisc.py defaults to 8: pass --phash-radius 6
+    consider_rotations_degrees: [0, 90, 180, 270]
+    consider_horizontal_reflection: true # each rotation also reflected = 8 dihedral orientations
+  candidate_verification: human_review_and_source_metadata
+  verify_masks_against_segmentation_images: true
+  prohibit_filename_only_cross_task_mask_match: true
+  check_conflicting_labels: true
+  check_group_overlap_across_all_tasks: true
+  check_cross_dataset_overlap: true
+  patient_grouping: use_official_source_identifiers_if_available
+  if_patient_id_missing: duplicate_group_only_and_disclose_limitations
+  ambiguous_links: quarantine_until_reviewed
+  save_review_ledger: true
+
+splitting:
+  strategy: stratified_group_aware_where_feasible
+  split_seed: 20261105
+  target_ratios:
+    train: 0.666
+    validation: 0.167
+    test: 0.167
+  group_by: patient_if_verified_else_confirmed_duplicate_connected_component
+  keep_all_masks_and_augmented_derivatives_with_source_group: true
+  freeze_final_test_before_modeling: true
+  allow_test_to_tune_hyperparameters: false
+  require_no_confirmed_group_cross_partition: true
+  final_split_file_must_exist_before_training: true
+  report_actual_group_and_class_counts: true
+
+preprocessing:
+  image_size: [224, 224]
+  grayscale_to_rgb_by_channel_repeat: true
+  preserve_aspect_ratio: true
+  padding: constant_zero_before_normalization
+  image_interpolation: bilinear
+  image_intensity_scale: 'float32_[0,1]'
+  normalization:
+    method: imagenet
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+  mask:
+    original_binary_threshold: 0.5
+    geometry_matches_image: true
+    interpolation: nearest
+    feature_map_downsampling: nearest
+    skip_and_log_mask_if_empty_after_downsampling: true
+    do_not_assume_missing_masks_are_empty: true
+  train_augmentation:
+    enabled: true
+    rotation_degrees: 5
+    translation_fraction: 0.03
+    random_brightness_or_contrast_limit: 0.10
+    gaussian_noise_sigma_on_01_scale_max: 0.01
+    random_horizontal_flip: false
+    random_vertical_flip: false
+    random_crop: false
+    apply_geometric_transforms_to_mask: true
+  validation_and_test_augmentation: false
+
+model:
+  class_count: 4
+  cnn_backbones: [resnet50, efficientnet_b0, mobilenet_v2]
+  pretrained_source: torchvision_imagenet_weights
+  extractor_output: last_spatial_feature_map_before_pooling
+  attention:
+    enabled: true # same architecture present across M1-M8
+    type: conv1x1_sigmoid_spatial_gate
+    supervision_source: valid_training_tumor_masks_only
+    preserve_global_context: true
+    pooling: global_average_plus_normalized_attention_weighted_plus_attention_area
+    denominator_epsilon: 1.0e-6
+    require_ground_truth_mask_at_inference: false
+  bottleneck:
+    output_dimensions: 4
+    feature_to_angle_transform: pi_times_tanh
+    output_range: '[-pi, pi]'
+  classical_head:
+    type: matched_24_parameter_representation
+    input_dimensions: 4
+    representation_dimensions: 4
+    formulation: 'tanh(W*a + b + d_elementwise*a)'
+    representation_parameter_count: 24
+    final_linear_class_logits: 4
+    include_secondary_larger_mlp: true
+    larger_mlp_hidden_dimensions: 16
+  quantum_head:
+    framework: pennylane
+    device: default.qubit
+    wires: 4
+    encoding: RY_angle_encoding
+    variational_layers: 2
+    rotation_gate: Rot_three_trainable_angles_per_wire_per_layer
+    trainable_circuit_parameter_count: 24 # 4 wires * 2 layers * 3 angles
+    entanglement: CNOT_ring_after_each_layer
+    measurement: PauliZ_expectation_on_each_wire
+    measurement_dimensions: 4
+    shots: null # analytic expectation simulator; finite shots are a separate experiment
+    final_linear_class_logits: 4
+    hardware_claim: simulated_only
+    targeted_circuit_ablation:
+      enabled_if_resources_allow: true
+      candidate_wires: [2, 4, 6]
+      candidate_variational_layers: [1, 2, 4]
+
+loss:
+  objective: 'L_total = L_classification + lambda_mask*L_mask + lambda_background*L_background'
+  classification:
+    type: categorical_cross_entropy_on_logits
+    apply_only_to_trusted_class_labels: true
+    perturbed_branch_ce_when_background_enabled: true
+    perturbed_ce_weight_gamma: 0.5 # secondary augmentation-CE-only control recommended
+  mask:
+    type: BCEWithLogits_plus_soft_Dice
+    lambda_mask_initial: 0.5
+    use_only_verified_valid_tumor_masks: true
+    non_tumor_attention_suppression_enabled: false
+    dice_smoothing: 1.0e-6
+    skip_if_no_valid_eligible_masks: true
+  background_consistency:
+    type: JS_prediction_divergence_plus_feature_MSE
+    lambda_background_initial: 0.2
+    feature_mse_weight_eta_initial: 0.1
+    eligible_only_if_valid_tumor_mask_and_approved_perturbation: true
+    compare_identical_perturbations_for_classical_and_quantum: true
+    protection_region:
+      tumor_dilation_radius_pixels_initial: 12
+      soften_region_boundary: true
+      validate_medical_plausibility_before_training: true
+    apply_perturbations_before_imagenet_normalization: true
+    transformations: [mild_intensity_contrast, small_gaussian_noise]
+    do_not_perturb_lesion_or_protected_margin: true
+    missing_mask_policy: skip_background_loss_not_classification
+    use_equal_4d_representation_comparison_for_both_heads: true
+  tune_on_validation_only:
+    lambda_mask_candidates: [0.1, 0.5, 1.0]
+    lambda_background_candidates: [0.0, 0.1, 0.2]
+    feature_eta_candidates: [0.0, 0.1]
+
+training:
+  seeds: [17, 29, 53]
+  start_with_pilot: true
+  pilot_backbone: resnet50
+  optimizer: AdamW
+  head_learning_rate_initial: 0.001
+  fine_tune_backbone_learning_rate_initial: 0.00001
+  weight_decay: 0.0001
+  effective_batch_size: 16
+  microbatch_size: 4
+  gradient_accumulation_steps: 4
+  maximum_total_epochs: 50
+  frozen_backbone_warmup_epochs_initial: 5
+  fine_tuning: same_terminal_stages_in_matched_classical_quantum_pairs
+  early_stopping:
+    enabled: true
+    monitor: validation_macro_f1
+    mode: max
+    patience_epochs: 7
+  scheduler: ReduceLROnPlateau
+  validation_selection_only: true
+  mixed_precision:
+    cnn: optional_after_verification
+    quantum_circuit: disabled_by_default
+  num_dataloader_workers_initial: 2
+  reproducibility:
+    record_seed_and_git_commit: true
+    save_exact_split_manifest_hash: true
+    record_torch_torchvision_pennylane_versions: true
+    save_all_best_validation_checkpoints: true
+    log_parameters_training_time_memory_and_inference_latency: true
+
+ablation:
+  head_options: [matched_classical, quantum_vqc]
+  mask_supervision_options: [false, true]
+  background_consistency_options: [false, true]
+  eight_variants:
+    M1: {head: matched_classical, mask_supervision: false, background_consistency: false}
+    M2: {head: quantum_vqc, mask_supervision: false, background_consistency: false}
+    M3: {head: matched_classical, mask_supervision: true, background_consistency: false}
+    M4: {head: quantum_vqc, mask_supervision: true, background_consistency: false}
+    M5: {head: matched_classical, mask_supervision: false, background_consistency: true}
+    M6: {head: quantum_vqc, mask_supervision: false, background_consistency: true}
+    M7: {head: matched_classical, mask_supervision: true, background_consistency: true}
+    M8: {head: quantum_vqc, mask_supervision: true, background_consistency: true}
+  primary_comparison: 'ResNet50_M8_vs_M7'
+  repeat_across_backbones: true
+  seeds_per_configuration: 3
+  planned_core_runs: 72 # 8 variants * 3 backbones * 3 seeds; excluding tuning
+  report_standard_global_pooling_linear_baseline: true
+  include_augmentation_ce_only_secondary_control: true
+
+evaluation:
+  primary_metric: macro_f1
+  evaluate_once_on_frozen_internal_test_after_selection: true
+  required_metrics:
+    - accuracy
+    - macro_precision
+    - macro_recall
+    - macro_f1
+    - classwise_precision_recall_specificity
+    - confusion_matrix
+    - brier_score
+    - expected_calibration_error
+    - risk_coverage_curve
+    - training_time
+    - inference_time
+    - trainable_parameter_count
+  statistical_analysis:
+    method: paired_group_bootstrap_if_group_independence_supports_it
+    bootstrap_replicates_initial: 2000 # build_results.py compare defaults to 1000: pass --iterations 2000
+    confidence_interval: 0.95
+    adjust_for_multiple_secondary_comparisons: true
+    report_effect_sizes_and_run_variation: true
+  calibration:
+    method: temperature_scaling_on_validation_only
+    ece_bins: 15 # equal-width bins on max probability (matches ece_15_bins in results tables)
+    brier: multiclass_raw_sum_range_0_to_2
+    abstention_threshold: select_on_validation_only
+  attention_evaluation:
+    use_verified_heldout_masks_only: true
+    require_explanation_fidelity_checks: true
+  external_evaluation:
+    candidate: bdneuro_mri_v9
+    only_after_source_overlap_and_label_compatibility_audit: true
+    no_external_fine_tuning: true
+    do_not_claim_clinical_external_validation_without_proof: true
+
+clinical_information:
+  enabled_in_training_pipeline: false
+  module_name: Evidence_Grounded_Tumor_Treatment_Information_System
+  activation_stage: after_classification_validation
+  user_facing_intent: educational_decision_support_only
+  allow_patient_specific_drug_prescription: false
+  allow_dosage_recommendation: false
+  require_source_version_and_supporting_passage: true
+  show_missing_clinical_variables: true
+  show_uncertainty_and_abstention: true
+  require_specialist_review_for_clinical_claims_if_available: true
+  reference_sources_to_curate: [EANO_glioma, EANO_meningioma, Pituitary_Society_guidance]
+
+publication:
+  primary_venue_type: IEEE_conference
+  status: manuscript_draft_only
+  prohibit_fabricated_results: true
+  prohibit_unverified_novelty_or_quantum_advantage_claims: true
+  preserve_negative_results: true
+  reporting_checklist: CLAIM_2024
+  figures_and_tables_generated_from_saved_results_only: true

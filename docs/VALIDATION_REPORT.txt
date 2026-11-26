@@ -1,0 +1,7 @@
+TFBI-HQML bibliography structural check
+Checked: 2026-11-09
+Entries and unique keys: 27
+Citation index: same 27 keys in the same order
+Document 06: all 21 numbered references mapped to existing keys
+SHA256 (references.bib): 745e50a050d04c0dcf162f36987a53733ab44683ddaf426f1eceab7040d29af5
+Checks cover keys, mapping, and brace counts. Publisher metadata and final IEEE compilation are separate submission checks.

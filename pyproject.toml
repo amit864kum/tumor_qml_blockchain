@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tfbi-hqml"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["numpy", "Pillow", "torch", "torchvision", "PyYAML", "scikit-learn", "scipy>=1.14,<2.0"]
+
+[project.optional-dependencies]
+quantum = ["pennylane==0.45.1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

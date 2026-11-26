@@ -1,0 +1,70 @@
+{
+  "review_type": "Assistant visual inspection of all rendered pages plus PDF text/font checks",
+  "pages": 3,
+  "pdf_sha256": "c744c8f2da7cfc2ebaa0d82f340bc27c89bd1d12e7a3fdfbc83139a4358ce6f5",
+  "all_fonts_embedded": true,
+  "clipping_or_overlap_observed": false,
+  "author_and_venue_review": "PENDING",
+  "fonts": [
+    {
+      "name": "/IHAIZV+LMRoman17-Regular",
+      "embedded": true
+    },
+    {
+      "name": "/BZIVMZ+LMRoman12-Regular",
+      "embedded": true
+    },
+    {
+      "name": "/IXFAWU+LMRoman10-Regular",
+      "embedded": true
+    },
+    {
+      "name": "/TQTHRL+LMRoman9-Regular",
+      "embedded": true
+    },
+    {
+      "name": "/AKHCZK+CMR10",
+      "embedded": true
+    },
+    {
+      "name": "/VDVGTR+CMSY10",
+      "embedded": true
+    },
+    {
+      "name": "/CAFSZL+CMMI10",
+      "embedded": true
+    },
+    {
+      "name": "/IXFAWU+LMRoman10-Regular",
+      "embedded": true
+    },
+    {
+      "name": "/AKHCZK+CMR10",
+      "embedded": true
+    },
+    {
+      "name": "/DDIEWW+CMSY7",
+      "embedded": true
+    },
+    {
+      "name": "/FKPJSN+CMR7",
+      "embedded": true
+    },
+    {
+      "name": "/CAFSZL+CMMI10",
+      "embedded": true
+    },
+    {
+      "name": "/YEUUOC+LMRoman8-Regular",
+      "embedded": true
+    },
+    {
+      "name": "/YEUUOC+LMRoman8-Regular",
+      "embedded": true
+    },
+    {
+      "name": "/IXFAWU+LMRoman10-Regular",
+      "embedded": true
+    }
+  ]
+}

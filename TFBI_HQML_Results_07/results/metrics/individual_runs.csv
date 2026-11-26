@@ -1,0 +1,1 @@
+run_id,split,backbone,variant,seed,n_samples,n_groups,accuracy,macro_precision,macro_recall,macro_f1,balanced_accuracy,brier,ece_15_bins,macro_roc_auc_ovr,manifest_sha256,checkpoint_sha256,predictions_sha256,metrics_sha256,reviewer,ingested_utc

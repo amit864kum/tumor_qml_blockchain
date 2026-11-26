@@ -1,0 +1,1 @@
+run_id,epoch,train_loss,val_macro_f1,val_accuracy,elapsed_seconds,is_best_checkpoint
