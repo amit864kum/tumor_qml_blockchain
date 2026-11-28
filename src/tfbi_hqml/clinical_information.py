@@ -16,6 +16,7 @@ MISSING_VARIABLES = {
     "pituitary": ["confirmed diagnosis", "hormone measurements", "visual assessment", "tumor size", "clinical status"],
 }
 NOTICE = "Educational research output. A dataset prediction cannot diagnose a person or select treatment. Specialist review has not been performed."
+OVERVIEW_SCORE_THRESHOLD = 0.8
 
 
 def retrieve(label, *, request="overview", probabilities=None,
@@ -34,7 +35,7 @@ def retrieve(label, *, request="overview", probabilities=None,
             raise ValueError("Expected four finite class probabilities summing to one")
         if probabilities.index(max(probabilities)) != CLASS_IDS[label]:
             raise ValueError("Label and probability argmax disagree")
-        if max(probabilities) < .8:
+        if max(probabilities) < OVERVIEW_SCORE_THRESHOLD:
             return {**result, "reason": "Low model confidence. The fixed 0.8 gate is an unvalidated interface rule, not a clinical threshold."}
     content = Path(source_path).read_bytes()
     knowledge = json.loads(content)
@@ -51,6 +52,24 @@ def retrieve(label, *, request="overview", probabilities=None,
                     "citations": [{k: source[k] for k in ("id", "title", "url", "version", "supporting_passage", "passage_section")}],
                     "clinical_recommendation_provided": False}
     return {**result, "reason": "No curated evidence for this label"}
+
+
+def medicine_reference(diagnosis, *, request="overview", source_path):
+    """Look up general references using a separately reported confirmed diagnosis."""
+    response = {"status": "ABSTAINED", "clinical_recommendation_provided": False}
+    if request != "overview" or not diagnosis:
+        return {**response, "reason": "Individualized treatment selection requires a clinician’s assessment."}
+    knowledge = json.loads(Path(source_path).read_text(encoding="utf-8"))
+    if knowledge["schema_version"] != 1:
+        raise ValueError("Unsupported medicine reference version")
+    for record in knowledge["records"]:
+        if record["record_id"] != diagnosis:
+            continue
+        source = urlparse(record["source_url_or_doi"])
+        if (source.scheme, source.netloc) != ("https", "www.cancer.gov") or record["requires_clinician"] is not True:
+            raise ValueError("Invalid medicine reference record")
+        return {**response, "status": "EDUCATIONAL_OVERVIEW", "reference": record}
+    return {**response, "reason": "There is no curated reference for the selected diagnosis."}
 
 
 def main():

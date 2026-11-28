@@ -9,9 +9,43 @@ import torch
 
 from tfbi_hqml.attention_audit import alignment_metrics, deletion_views, prepare_links
 from tfbi_hqml.circuit_audit import architecture_gradients, sampled_z_expectations
-from tfbi_hqml.clinical_information import retrieve
+from tfbi_hqml.clinical_information import medicine_reference, retrieve
 from tfbi_hqml.external import screen_fingerprints
 from tfbi_hqml.research_io import digest, exclusive_lock, read_csv, write_csv
+
+
+MEDICINE_REFERENCE = Path(__file__).resolve().parents[1] / "data/clinical_knowledge_base/medicine_reference.json"
+
+
+@pytest.mark.parametrize(("diagnosis", "expected"), [
+    ("glioblastoma", "temozolomide"),
+    ("meningioma", "observation"),
+    ("prolactinoma", "cabergoline"),
+])
+def test_medicine_reference_cites_subtype_specific_education(diagnosis, expected):
+    result = medicine_reference(diagnosis, source_path=MEDICINE_REFERENCE)
+    record = result["reference"]
+    assert result["status"] == "EDUCATIONAL_OVERVIEW"
+    assert result["clinical_recommendation_provided"] is False
+    assert expected in record["clinical_claim"]
+    assert record["source_url_or_doi"].startswith("https://www.cancer.gov/")
+    assert record["publication_or_update_date"] and record["supporting_location"]
+    assert record["required_clinical_variables"] and record["requires_clinician"]
+
+
+@pytest.mark.parametrize(("diagnosis", "requested_action"), [
+    ("", "overview"),
+    ("glioma", "overview"),
+    ("pituitary", "overview"),
+    ("no_tumor", "overview"),
+    ("glioblastoma", "dose"),
+    ("prolactinoma", "which drug should I take"),
+])
+def test_medicine_reference_abstains_without_supported_diagnosis_and_intent(diagnosis, requested_action):
+    result = medicine_reference(diagnosis, request=requested_action, source_path=MEDICINE_REFERENCE)
+    assert result["status"] == "ABSTAINED"
+    assert result["clinical_recommendation_provided"] is False
+    assert "reference" not in result
 
 
 @pytest.mark.parametrize("label", ("glioma", "meningioma", "pituitary"))

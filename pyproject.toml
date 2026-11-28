@@ -11,5 +11,14 @@ dependencies = ["numpy", "Pillow", "torch", "torchvision", "PyYAML", "scikit-lea
 [project.optional-dependencies]
 quantum = ["pennylane==0.45.1"]
 
+[project.scripts]
+tfbi-mri = "tfbi_hqml.mri_app:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+tfbi_hqml = ["mri_app.html", "mri_app_policy.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "experiments/tests", "TFBI_HQML_Results_07/tests"]

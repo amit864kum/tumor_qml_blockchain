@@ -2,7 +2,6 @@
 
 import argparse
 import hashlib
-import io
 import json
 import time
 from datetime import datetime, timezone
@@ -92,20 +91,22 @@ def evaluate(args):
         "config_sha256": sha256(config),
         "manifest_sha256": sha256(args.manifest.read_bytes()),
     }
-    content = args.checkpoint.read_bytes()
-    checkpoint_digest = sha256(content)
-    checkpoint = torch.load(io.BytesIO(content), weights_only=True, map_location="cpu")
+    with args.checkpoint.open("rb") as stream:
+        checkpoint_digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        stream.seek(0)
+        checkpoint = torch.load(stream, weights_only=True, map_location="cpu")
     if any(checkpoint.get(key) != value for key, value in identity.items()):
         raise ValueError("Checkpoint does not match the config and manifest")
     variant = checkpoint.get("variant")
     seed = checkpoint.get("seed")
     backbone = checkpoint.get("backbone")
+    model_spec = checkpoint.get("model_spec")
     if backbone not in BACKBONES or variant not in VARIANTS or type(seed) is not int:
         raise ValueError("Unsupported checkpoint identity")
     run_id = f"{backbone}_{variant}_seed{seed}"
-    if checkpoint.get("model_spec") is not None:
+    if model_spec is not None:
         from .extended_models import ModelSpec
-        spec = ModelSpec(**checkpoint["model_spec"])
+        spec = ModelSpec(**model_spec)
         expected_id = f"{spec.tag}_{variant}_seed{seed}"
         if (checkpoint.get("extension_schema") != 1 or spec.backbone != backbone
                 or checkpoint.get("run_id") != expected_id
@@ -126,12 +127,13 @@ def evaluate(args):
         load_masks=False, expected_manifest_sha256=identity["manifest_sha256"],
     )
     loader = DataLoader(dataset, batch_size=cfg["training"]["microbatch_size"])
-    if checkpoint.get("model_spec") is not None:
+    if model_spec is not None:
         from .extended_models import build_model
-        model = build_model(checkpoint["model_spec"], pretrained=False)
+        model = build_model(model_spec, pretrained=False)
     else:
         model = ResNetM1(pretrained=False, quantum=variant in QUANTUM_VARIANTS, backbone=backbone)
     model.load_state_dict(checkpoint["model_state_dict"])
+    del checkpoint
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     transform = None if args.stress == "clean" else StressTransform(args.stress)
     started = time.perf_counter()
@@ -154,7 +156,7 @@ def evaluate(args):
         "model_parameter_count": sum(parameter.numel() for parameter in model.parameters()),
         "device": str(device), "torch_version": str(torch.__version__),
         "logits_exported": getattr(args, "export_logits", False),
-        "model_spec": checkpoint.get("model_spec"),
+        "model_spec": model_spec,
     })
 
 

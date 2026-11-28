@@ -12,6 +12,8 @@ from torch.utils.data import Dataset
 
 
 CLASS_IDS = {"glioma": 0, "meningioma": 1, "pituitary": 2, "no_tumor": 3}
+IMAGE_MEAN = torch.tensor([0.485, 0.456, 0.406]).view(3, 1, 1)
+IMAGE_STD = torch.tensor([0.229, 0.224, 0.225]).view(3, 1, 1)
 SPLITS = ("train", "validation", "test")
 IDENTITY_FIELDS = (
     "leakage_group_id",
@@ -111,6 +113,18 @@ def _data_path(root: Path, relative: str) -> Path:
     return resolved
 
 
+def prepare_slice(source):
+    """Apply the study's grayscale, letterbox, and normalization steps."""
+    image = source.convert("L")
+    scale = 224 / max(image.size)
+    size = tuple(max(1, round(dimension * scale)) for dimension in image.size)
+    offset = tuple((224 - dimension) // 2 for dimension in size)
+    canvas = Image.new("L", (224, 224))
+    canvas.paste(image.resize(size, Image.Resampling.BILINEAR), offset)
+    intensity = torch.from_numpy(np.array(canvas)).float().div_(255).repeat(3, 1, 1)
+    return (intensity - IMAGE_MEAN) / IMAGE_STD, offset, size
+
+
 class BRISCDataset(Dataset):
     """Deterministic base preprocessing for one frozen partition."""
 
@@ -141,8 +155,6 @@ class BRISCDataset(Dataset):
                 mask_path = row["verified_mask_path"]
                 mask = _data_path(root, mask_path) if load_masks and mask_path else None
                 self.records.append((row, image, mask))
-        self.mean = torch.tensor([0.485, 0.456, 0.406]).view(3, 1, 1)
-        self.std = torch.tensor([0.229, 0.224, 0.225]).view(3, 1, 1)
 
     def __len__(self) -> int:
         return len(self.records)
@@ -153,20 +165,15 @@ class BRISCDataset(Dataset):
         if self.verify_hashes and hashlib.sha256(content).hexdigest() != row["file_sha256"].lower():
             raise ValueError(f"Image SHA-256 differs from the manifest: {image_path}")
         with Image.open(io.BytesIO(content)) as source:
-            image = source.convert("L")
-        scale = 224 / max(image.size)
-        size = tuple(max(1, round(dimension * scale)) for dimension in image.size)
-        offset = tuple((224 - dimension) // 2 for dimension in size)
-        canvas = Image.new("L", (224, 224))
-        canvas.paste(image.resize(size, Image.Resampling.BILINEAR), offset)
-        intensity = torch.from_numpy(np.array(canvas)).float().div_(255).repeat(3, 1, 1)
+            image_size = source.size
+            image, offset, size = prepare_slice(source)
 
         # The placeholder supports default DataLoader collation. Consumers must
         # gate mask-dependent operations on mask_available.
         mask = torch.zeros((1, 224, 224), dtype=torch.bool)
         if mask_path is not None:
             with Image.open(mask_path) as source:
-                if source.size != image.size:
+                if source.size != image_size:
                     raise ValueError(f"Verified mask dimensions differ from image: {mask_path}")
                 grayscale = source.convert("L")
                 pixels = np.array(grayscale)
@@ -178,7 +185,7 @@ class BRISCDataset(Dataset):
             if not mask.any():
                 raise ValueError(f"Verified tumor mask is empty after input resizing: {mask_path}")
         return {
-            "image": (intensity - self.mean) / self.std,
+            "image": image,
             "content_box": torch.tensor((*offset, *size)),
             "label": CLASS_IDS[row["class_label"]],
             "mask": mask,

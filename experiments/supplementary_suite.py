@@ -2,18 +2,21 @@
 
 import argparse
 import json
+import math
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+from collections import defaultdict
 from itertools import product
 from pathlib import Path
+from statistics import mean, stdev
 
 import yaml
 
 from tfbi_hqml.extended_models import ModelSpec
-from tfbi_hqml.research_io import digest, exclusive_lock, write_json
+from tfbi_hqml.research_io import digest, exclusive_lock, set_workspace_temp, write_csv, write_json
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +24,8 @@ CONFIG = ROOT / "config.yaml"
 MANIFEST = ROOT / "data/splits/brisc_grouped_v3_e02_masks.csv"
 DATA = ROOT / "data/raw/brisc2025/brisc2025"
 REVIEW = ROOT / "data/manifests/perturbation_review.json"
+REPORT_METRICS = ("accuracy", "macro_precision", "macro_recall", "macro_f1")
+REPORT_FIELDS = ("backbone", "head", "wires", "layers", "hidden", "variant")
 
 
 def publish_stage(target, marker, producer):
@@ -77,7 +82,40 @@ def prepare(output, backbones, seeds, calibrate=False):
     return state
 
 
-def execute(output, state):
+def publish_validation_summary(output, runs):
+    """Summarize the verified validation results across seeds."""
+    if not runs or any(run["status"] != "ARTIFACTS_VERIFIED" for run in runs):
+        raise ValueError("The supplementary report requires verified results for every planned run")
+    rows = []
+    groups = defaultdict(list)
+    for run in runs:
+        relative = f'runs/{run["run_id"]}/validation/metrics.json'
+        path = output / relative
+        if digest(path) != run["artifact_sha256"].get(relative):
+            raise ValueError(f"Supplementary metrics changed: {run['run_id']}")
+        metrics = json.loads(path.read_text(encoding="utf-8"))
+        row = {"run_id": run["run_id"], "seed": run["seed"], "variant": run["variant"],
+               **run["model_spec"], **{key: metrics[key] for key in REPORT_METRICS}}
+        rows.append(row)
+        groups[tuple(row[key] for key in REPORT_FIELDS)].append(row)
+    configurations = []
+    for key, cells in groups.items():
+        seeds = sorted(cell["seed"] for cell in cells)
+        if len(set(seeds)) != len(cells):
+            raise ValueError("Duplicate seed in supplementary configuration")
+        summary = {**dict(zip(REPORT_FIELDS, key)), "seeds": seeds}
+        for metric in REPORT_METRICS:
+            values = [cell[metric] for cell in cells]
+            summary[metric] = {"mean": mean(values), "sample_sd": stdev(values) if len(values) > 1 else None}
+        configurations.append(summary)
+    write_csv(output / "verified_validation_runs.csv", rows)
+    write_json(output / "validation_summary.json", {
+        "scope": "Exploratory validation results from the supplementary suite",
+        "verified_runs": len(rows), "configurations": configurations,
+    })
+
+
+def execute(output, state, max_new_runs=None):
     if any(digest(path) != state[key] for path,key in ((CONFIG,"config_sha256"),
             (MANIFEST,"manifest_sha256"),(REVIEW,"review_sha256"))):
         raise ValueError("Supplementary suite inputs changed")
@@ -87,6 +125,7 @@ def execute(output, state):
     environment = dict(os.environ, PYTHONPATH=str(output / "source_snapshot"),
                        OMP_NUM_THREADS="2", MKL_NUM_THREADS="2")
     state.update(status="RUNNING", runner_pid=os.getpid())
+    completed = 0
     try:
         for run in state["runs"]:
             if run["status"] == "ARTIFACTS_VERIFIED":
@@ -94,6 +133,10 @@ def execute(output, state):
                     if digest(output / path) != expected:
                         raise ValueError("Completed supplementary evidence changed")
                 continue
+            if max_new_runs is not None and completed >= max_new_runs:
+                state["status"] = "PAUSED_AFTER_PILOT"
+                state.pop("current_run", None)
+                return
             spec = ModelSpec(**run["model_spec"])
             directory = output / "runs" / run["run_id"]
             directory.mkdir(parents=True, exist_ok=True)
@@ -152,8 +195,9 @@ def execute(output, state):
             probabilities = np.array([[float(row["p_"+name]) for name in ("glioma","meningioma","pituitary","no_tumor")] for row in rows])
             recalculated = validation_metrics(labels, probabilities)
             saved = json.loads((validation/"metrics.json").read_text())
-            if not np.isclose(recalculated["macro_f1"], saved["macro_f1"], atol=1e-12,rtol=0):
-                raise ValueError("Validation metric mismatch")
+            for metric in REPORT_METRICS:
+                if not math.isclose(recalculated[metric], saved[metric], abs_tol=1e-12, rel_tol=0):
+                    raise ValueError(f"Validation metric mismatch: {metric}")
             if state["fit_calibration"]:
                 fitted=json.loads((directory/"calibration/calibration.json").read_text())
                 if (fitted.get("fit_predictions_sha256")!=digest(validation/"predictions.csv")
@@ -164,8 +208,12 @@ def execute(output, state):
                          and p.suffix in (".pt",".json",".csv")]
             run.update(status="ARTIFACTS_VERIFIED", validation_macro_f1=recalculated["macro_f1"],
                        artifact_sha256={p.relative_to(output).as_posix():digest(p) for p in artifacts})
+            completed += 1
             write_json(output/"suite.json",state)
-        state.update(status="ALL_SUPPLEMENTARY_VALIDATION_RUNS_VERIFIED")
+        publish_validation_summary(output, state["runs"])
+        state.update(status="ALL_SUPPLEMENTARY_VALIDATION_RUNS_VERIFIED", validation_report_sha256={
+            name: digest(output / name) for name in ("verified_validation_runs.csv", "validation_summary.json")
+        })
         state.pop("current_run",None)
     except BaseException as exc:
         state.update(status="INTERRUPTED_OR_FAILED",error=str(exc))
@@ -182,6 +230,7 @@ def main():
     parser.add_argument("--seeds", nargs="+", type=int, default=[17,29,53])
     parser.add_argument("--fit-calibration", action="store_true")
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--max-new-runs", type=int, help="Pause after verifying this many additional runs")
     args = parser.parse_args()
     output = args.output.resolve()
     if (output == ROOT or output.is_relative_to(ROOT/"data/extensions")
@@ -189,10 +238,13 @@ def main():
         parser.error("Use a separate supplementary output directory")
     if len(set(args.backbones)) != len(args.backbones) or len(set(args.seeds)) != len(args.seeds):
         parser.error("Backbones and seeds must be distinct")
+    if args.max_new_runs is not None and (args.command != "run" or args.max_new_runs < 1):
+        parser.error("--max-new-runs requires run and a positive limit")
     with exclusive_lock(output.parent / (output.name+".lock")):
         state = json.loads((output/"suite.json").read_text()) if args.resume else prepare(output,args.backbones,args.seeds,args.fit_calibration)
         if args.command == "run":
-            execute(output,state)
+            set_workspace_temp(output / "_scratch")
+            execute(output,state,args.max_new_runs)
         print(json.dumps({"status":state["status"],"runs":len(state["runs"])}))
 
 

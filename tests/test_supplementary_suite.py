@@ -1,6 +1,10 @@
 """Check plan coverage and safe publication/recovery of supplementary outputs."""
 
 import importlib.util
+import json
+import os
+import subprocess
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -48,3 +52,36 @@ def test_existing_partial_published_output_is_preserved(tmp_path):
     with pytest.raises(FileExistsError,match="requires review"):
         suite.publish_stage(target,"calibration.json",lambda _:None)
     assert (target/"partial.txt").read_text()=="retain evidence"
+
+
+def test_report_only_publishes_verified_metrics(tmp_path):
+    runs = [run for run in suite.recipes(("resnet50",), (17, 29)) if run["model_spec"]["head"] == "global_linear"]
+    with pytest.raises(ValueError, match="every planned run"):
+        suite.publish_validation_summary(tmp_path, runs)
+    for run, value in zip(runs, (0.7, 0.9), strict=True):
+        relative = f'runs/{run["run_id"]}/validation/metrics.json'
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(dict.fromkeys(suite.REPORT_METRICS, value)))
+        run.update(status="ARTIFACTS_VERIFIED", artifact_sha256={relative: suite.digest(path)})
+    suite.publish_validation_summary(tmp_path, runs)
+    report = json.loads((tmp_path / "validation_summary.json").read_text())
+    assert report["verified_runs"] == 2
+    assert report["configurations"][0]["seeds"] == [17, 29]
+    assert report["configurations"][0]["macro_f1"]["mean"] == pytest.approx(0.8)
+    assert (tmp_path / "verified_validation_runs.csv").is_file()
+    path.write_text("{}")
+    with pytest.raises(ValueError, match="metrics changed"):
+        suite.publish_validation_summary(tmp_path, runs)
+
+
+def test_study_subprocess_uses_workspace_temp(tmp_path, monkeypatch):
+    for name in ("TMP", "TEMP", "TMPDIR", "MPLCONFIGDIR"):
+        monkeypatch.setenv(name, str(tmp_path))
+    scratch = tmp_path / "study-scratch"
+    suite.set_workspace_temp(scratch)
+    child_temp = subprocess.check_output(
+        [sys.executable, "-c", "import tempfile; print(tempfile.gettempdir())"], text=True,
+    ).strip()
+    assert Path(child_temp) == scratch
+    assert Path(os.environ["MPLCONFIGDIR"]) == scratch / "matplotlib"

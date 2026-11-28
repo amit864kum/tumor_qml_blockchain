@@ -1,5 +1,6 @@
-"""Request Windows idle-sleep prevention while the live training queue uses AC power."""
+"""Request Windows idle-sleep prevention while project training uses AC power."""
 
+import argparse
 import ctypes
 import json
 import os
@@ -30,12 +31,26 @@ class SystemPowerStatus(ctypes.Structure):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--continuation", action="store_true",
+                        help="Follow the full core and supplementary continuation")
+    args = parser.parse_args()
     if os.name != "nt":
         raise SystemExit("This idle-sleep request is available on Windows only.")
-    with exclusive_lock(OUTPUT / "training_awake.lock"):
-        state = json.loads((OUTPUT / "queue_status.json").read_text(encoding="utf-8"))
-        if state["status"] != "RUNNING" or not queue_active(OUTPUT):
-            raise SystemExit("There is no live training queue to keep awake.")
+    if args.continuation:
+        keeper_lock = "continuation_awake.lock"
+        runner_lock = "remaining_work.lock"
+        state_file = "remaining_work_status.json"
+        pid_key = "pid"
+    else:
+        keeper_lock = "training_awake.lock"
+        runner_lock = "training_queue.lock"
+        state_file = "queue_status.json"
+        pid_key = "runner_pid"
+    with exclusive_lock(OUTPUT / keeper_lock):
+        if not queue_active(OUTPUT, runner_lock):
+            raise SystemExit("There is no live runner to keep awake.")
+        state = json.loads((OUTPUT / state_file).read_text(encoding="utf-8"))
         kernel = ctypes.WinDLL("kernel32", use_last_error=True)
         kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
         kernel.OpenProcess.restype = wintypes.HANDLE
@@ -48,7 +63,7 @@ def main():
         kernel.SetThreadExecutionState.argtypes = [wintypes.DWORD]
         kernel.SetThreadExecutionState.restype = wintypes.DWORD
 
-        process = kernel.OpenProcess(SYNCHRONIZE, False, state["runner_pid"])
+        process = kernel.OpenProcess(SYNCHRONIZE, False, state[pid_key])
         if not process:
             raise ctypes.WinError(ctypes.get_last_error())
         held = False

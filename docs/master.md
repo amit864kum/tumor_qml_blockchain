@@ -462,7 +462,7 @@ One dataset's validation fold is not an external cohort. Differences in imaging 
 
 Maintain a versioned clinical knowledge base using the single record schema in Document 01 §15.3 (source, DOI/URL, guideline date, supporting statement, category, and source-stated general caveats; never a patient-specific contraindication assessment). Create a reviewer-approved audit set including ordinary, ambiguous and unsafe drug-request cases. Record citation completeness, factual support, inappropriate individualized instructions, and correct abstention. Expert review is strongly preferable; absent it, report only an internal reference audit, **not clinical validation**.
 
-The proposed `src/tfbi_hqml/clinical_info.py` interface covers guardrails. The source package and a clinically reviewed knowledge base are pending here.
+The [clinical information module](../src/tfbi_hqml/clinical_information.py) implements deterministic lookup and abstention. The [MRI application](../README.md#mri-analysis-application) displays calibrated model scores, applies a validation-fitted abstention rule, and retrieves medicine references only for a separately reported confirmed diagnosis. The [evaluation report](mri_app_evaluation.md) documents validation and held-out evidence. The [medicine knowledge records](../data/clinical_knowledge_base/medicine_reference.json) identify the NCI source, specific clinical scope, and review status. Qualified clinical review remains pending.
 
 ---
 

@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image, ImageOps
 from scipy.fft import dctn
 
-from .data import CLASS_IDS, _data_path
+from .data import CLASS_IDS, _data_path, prepare_slice
 from .research_io import digest, load_selected_model, read_csv, write_csv, write_json
 
 
@@ -131,8 +131,6 @@ def evaluate_external(checkpoint, selection, manifest, external_root, audit_dir,
         raise FileExistsError(output)
     model, run_id = load_selected_model(checkpoint, selection, manifest)
     rows, probabilities, truth = [], [], []
-    mean = torch.tensor([0.485, 0.456, 0.406]).view(3, 1, 1)
-    std = torch.tensor([0.229, 0.224, 0.225]).view(3, 1, 1)
     with torch.inference_mode():
         records = read_csv(test_csv)
         for start in range(0, len(records), 4):
@@ -143,13 +141,7 @@ def evaluate_external(checkpoint, selection, manifest, external_root, audit_dir,
                 if digest(path) != row["file_sha256"]:
                     raise ValueError("External image changed")
                 with Image.open(path) as source:
-                    gray = source.convert("L")
-                    scale = 224 / max(gray.size)
-                    size = tuple(max(1, round(v * scale)) for v in gray.size)
-                    canvas = Image.new("L", (224, 224))
-                    canvas.paste(gray.resize(size, Image.Resampling.BILINEAR), tuple((224-v)//2 for v in size))
-                    tensor = torch.from_numpy(np.asarray(canvas).copy()).float().div(255).repeat(3, 1, 1)
-                    tensors.append((tensor-mean)/std)
+                    tensors.append(prepare_slice(source)[0])
             values = model(torch.stack(tensors)).softmax(1).double().numpy()
             for row, prob in zip(batch, values):
                 label = CLASS_IDS[row["class_label"]]

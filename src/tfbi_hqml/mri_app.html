@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tumor Detection and Medicine Recommendation Using Quantum Machine Learning</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.55 "Segoe UI", system-ui, sans-serif; color: #14252c; background: #f2f7f7; }
+    main { width: min(62rem, calc(100% - 2rem)); margin: 3rem auto; }
+    header { border-left: .3rem solid #126760; padding-left: 1.2rem; margin-bottom: 1.75rem; }
+    h1 { font-size: clamp(1.65rem, 4vw, 2.7rem); line-height: 1.15; margin: 0; max-width: 26ch; }
+    h2 { font-size: 1.27rem; margin-top: 0; }
+    p { margin: .7rem 0; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+    section { background: white; padding: 1.4rem; border: 1px solid #cddcda; border-radius: .75rem; }
+    label { display: block; font-weight: 650; margin-top: 1rem; }
+    input, select { box-sizing: border-box; display: block; width: 100%; margin: .45rem 0; font: inherit; }
+    select { padding: .5rem; border: 1px solid #819a98; border-radius: .35rem; background: white; }
+    button { background: #126760; color: white; padding: .55rem 1rem; border: 0; border-radius: .35rem; font: inherit; font-weight: 650; margin-top: .65rem; cursor: pointer; }
+    button:disabled { opacity: .65; cursor: wait; }
+    a { color: #08635b; }
+    small, .detail { color: #475f64; }
+    #status { min-height: 1.55em; }
+    #result { border-top: 1px solid #cddcda; padding-top: .5rem; }
+    dl > div { display: flex; justify-content: space-between; gap: .75rem; padding: .32rem 0; border-bottom: 1px solid #e2ebeb; }
+    dd { margin: 0; font-variant-numeric: tabular-nums; }
+    #medicine-info { margin-top: 1rem; padding-left: .85rem; border-left: .2rem solid #8cb5ae; }
+    #outline { display: block; width: min(100%, 18rem); margin: .75rem 0; border-radius: .35rem; }
+    #outline[hidden] { display: none; }
+    @media (max-width: 660px) { main { margin: 1.5rem auto; } .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Tumor Detection and Medicine Recommendation Using Quantum Machine Learning</h1>
+      <p class="detail">Research prototype for single-slice brain MRI classification and education.</p>
+    </header>
+    <div class="grid">
+      <section aria-labelledby="upload-title">
+        <h2 id="upload-title">MRI slice prediction</h2>
+        <form id="upload">
+          <label for="image">De-identified MRI slice</label>
+          <input type="file" id="image" accept="image/jpeg,image/png" aria-describedby="limits" required>
+          <small id="limits">JPEG or PNG, up to 8 MiB. The upload is processed locally and stays in memory.</small><br>
+          <button type="submit">Classify image</button>
+        </form>
+        <p id="status" role="status"></p>
+        <div id="result" hidden>
+          <h3 id="prediction"></h3>
+          <p id="prediction-note" class="detail" hidden></p>
+          <p id="score-kind" class="detail"></p>
+          <dl id="scores"></dl>
+          <p class="detail">A clinical diagnosis requires specialist review.</p>
+          <small id="model"></small>
+          <p id="validation-rate" class="detail" hidden></p>
+          <p id="benchmark" class="detail" hidden></p>
+          <h3>Slice tumor area</h3>
+          <p id="area"></p>
+          <img id="outline" alt="Uploaded MRI slice with predicted outlines" hidden>
+          <small id="outline-legend"></small>
+        </div>
+      </section>
+      <section id="medicine" aria-labelledby="medicine-title" hidden>
+        <h2 id="medicine-title">Medicine information</h2>
+        <p>Explore treatment information from the National Cancer Institute for a clinician-confirmed diagnosis. The MRI result never selects a medicine.</p>
+        <label for="diagnosis">Clinician-confirmed diagnosis</label>
+        <select id="diagnosis">
+          <option value="">No confirmed diagnosis</option>
+          <option value="glioblastoma">Glioblastoma</option>
+          <option value="meningioma">Meningioma</option>
+          <option value="prolactinoma">Prolactinoma</option>
+        </select>
+        <div id="medicine-info" aria-live="polite">
+          <p>Insufficient information to recommend a medicine. A clinician’s assessment is required.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const labels = {glioma: "Glioma", meningioma: "Meningioma", pituitary: "Pituitary tumor", no_tumor: "No tumor class"};
+    const form = document.querySelector("#upload");
+    const fileInput = document.querySelector("#image");
+    const button = form.querySelector("button");
+    const statusMessage = document.querySelector("#status");
+    const result = document.querySelector("#result");
+    const diagnosis = document.querySelector("#diagnosis");
+    const medicine = document.querySelector("#medicine");
+    const medicineInfo = document.querySelector("#medicine-info");
+    const defaultMedicine = medicineInfo.textContent.trim();
+    let medicineLookup;
+    diagnosis.addEventListener("change", async () => {
+      medicineLookup?.abort();
+      medicineLookup = new AbortController();
+      medicineInfo.textContent = "Checking the medicine reference…";
+      try {
+        const query = new URLSearchParams({diagnosis: diagnosis.value});
+        const response = await fetch("/medicine?" + query, {signal: medicineLookup.signal});
+        if (!response.ok) throw new Error("The medicine reference is unavailable.");
+        const data = await response.json();
+        if (!data.reference) {
+          medicineInfo.textContent = data.reason;
+          return;
+        }
+        const ref = data.reference;
+        const claim = document.createElement("p");
+        claim.textContent = ref.clinical_claim + " " + ref.source_stated_caveats;
+        const context = document.createElement("p");
+        context.textContent = "Clinical details a specialist may review include " +
+          ref.required_clinical_variables.join(", ") + ".";
+        const source = document.createElement("a");
+        source.href = ref.source_url_or_doi;
+        source.textContent = ref.source_title;
+        const evidence = document.createElement("p");
+        evidence.className = "detail";
+        evidence.textContent = ref.supporting_location + " · Source updated " +
+          ref.publication_or_update_date + " · " + ref.reviewer_status;
+        medicineInfo.replaceChildren(claim, context, source, evidence);
+      } catch (error) {
+        if (error.name !== "AbortError") medicineInfo.textContent = "The medicine reference is unavailable.";
+      }
+    });
+
+    fileInput.addEventListener("change", () => {
+      result.hidden = true;
+      medicine.hidden = true;
+      statusMessage.textContent = "";
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const file = fileInput.files[0];
+      result.hidden = true;
+      medicine.hidden = true;
+      medicineLookup?.abort();
+      diagnosis.value = "";
+      medicineInfo.textContent = defaultMedicine;
+      statusMessage.textContent = "Classifying MRI slice…";
+      button.disabled = fileInput.disabled = true;
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: {"Content-Type": "application/octet-stream"},
+          body: file,
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        const ranked = Object.entries(data.scores).sort((a, b) => b[1] - a[1]);
+        document.querySelector("#prediction").textContent = data.abstained
+          ? "Uncertain—specialist review required" : "Predicted class · " + labels[ranked[0][0]];
+        const note = document.querySelector("#prediction-note");
+        note.hidden = !data.abstained;
+        note.textContent = data.score_threshold === null
+          ? "This checkpoint has no active validation-based acceptance rule."
+          : "Top-ranked class: " + labels[ranked[0][0]] + ". Acceptance threshold: " +
+            (data.score_threshold * 100).toFixed(1) + "% on validation-calibrated scores.";
+        document.querySelector("#model").textContent = "Checkpoint · " + data.run_id;
+        document.querySelector("#score-kind").textContent = data.calibrated
+          ? "Validation-scaled model scores for this slice. Reliability on new patients is unverified."
+          : "Raw model scores for this slice";
+        const evaluation = data.evaluation;
+        const validationRate = document.querySelector("#validation-rate");
+        validationRate.hidden = !evaluation.validation_samples;
+        validationRate.textContent = validationRate.hidden ? "" : "Validation abstentions: " +
+          evaluation.validation_abstained + " of " + evaluation.validation_samples + " slices.";
+        const benchmark = document.querySelector("#benchmark");
+        const heldOut = evaluation.historical_test;
+        benchmark.hidden = !heldOut;
+        benchmark.textContent = heldOut ? "Historical held-out accuracy: " +
+          (heldOut.accuracy * 100).toFixed(1) + "% across " + heldOut.samples + " slices." : "";
+        document.querySelector("#scores").replaceChildren(...ranked.map(([label, value]) => {
+          const row = document.createElement("div");
+          const name = document.createElement("dt");
+          const score = document.createElement("dd");
+          name.textContent = labels[label];
+          score.textContent = (value * 100).toFixed(1) + "%";
+          row.append(name, score);
+          return row;
+        }));
+        const area = data.area;
+        document.querySelector("#area").textContent = area.percentage === undefined ? area.reason :
+          "Estimated tumor area · " + area.percentage.toFixed(1) + "% of the brain area in this slice";
+        const outline = document.querySelector("#outline");
+        outline.hidden = !area.overlay;
+        if (area.overlay) outline.src = "data:image/png;base64," + area.overlay;
+        else outline.removeAttribute("src");
+        document.querySelector("#outline-legend").textContent = !area.overlay ? "" :
+          area.has_brain ? "Amber: predicted tumor outline. Teal: estimated brain outline." :
+          "Amber: experimental tumor outline.";
+        result.hidden = false;
+        medicine.hidden = false;
+        statusMessage.textContent = "Prediction complete.";
+      } catch (error) {
+        statusMessage.textContent = error.message || "The prediction could not be completed.";
+      } finally {
+        button.disabled = fileInput.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

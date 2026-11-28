@@ -36,6 +36,14 @@ python experiments/supplementary_suite.py run --output data/supplementary/suite_
 
 The full supplementary plan has 189 runs: 162 paired wire/depth cells, nine pooling baselines, and 18 MLP baselines. Start with a tested pilot and resource review. This suite is not appended to the currently running 72-cell matrix.
 
+Run `python experiments/continue_remaining.py --with-supplementary` to complete the core matrix and its report, verify the first supplementary run as a pilot, then resume the rest of the supplementary suite. Existing verified runs are retained. On Windows, `python experiments/keep_training_awake.py --continuation` follows the active pipeline through both suites and requests idle-sleep prevention only on AC power.
+
+Once every supplementary run passes verification, the suite writes `verified_validation_runs.csv` and `validation_summary.json` under the suite directory. The report contains accuracy, macro precision, macro recall, and macro F1 by run and summarizes the metrics across seeds. These results use the validation partition.
+
+The continuation and supplementary commands use scratch folders on the same drive as the project and suite output. On Windows, the Python installation may still reside on another drive.
+
+Before the first supplementary run, the staged evaluator was updated to stream checkpoints during hashing and loading. The suite records both file hashes and preserves the original evaluator under `source_amendments/`.
+
 For calibration, first export clean validation logits for a chosen checkpoint into a fresh directory:
 
 ```powershell

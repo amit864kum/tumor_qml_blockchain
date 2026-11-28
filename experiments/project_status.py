@@ -4,14 +4,14 @@ import argparse
 import json
 from pathlib import Path
 
-from tfbi_hqml.research_io import exclusive_lock, write_json
+from tfbi_hqml.research_io import digest, exclusive_lock, write_json
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def queue_active(directory):
-    lock = directory / "training_queue.lock"
+def queue_active(directory, name="training_queue.lock"):
+    lock = directory / name
     if not lock.exists():
         return False
     try:
@@ -29,7 +29,7 @@ def collect(root=ROOT):
     active = queue_active(output)
     complete = verified == 72 and queue["status"] == "ALL_72_VALIDATION_RUNS_VERIFIED"
     status = "COMPLETE" if complete else ("RUNNING" if active else "STOPPED_REQUIRES_RESUME")
-    return {
+    result = {
         "training_status": status,
         "recorded_training_status": queue["status"],
         "verified_core_runs": verified,
@@ -46,9 +46,37 @@ def collect(root=ROOT):
             "Author identities, affiliations, contributions, funding/conflict and institutional declarations",
             "Conference selection, venue-specific formatting, and final author review",
         ],
-        "resume_command": "python experiments/continue_remaining.py",
+        "resume_command": "python experiments/continue_remaining.py --with-supplementary",
         "note": "Status is a point-in-time snapshot. No expert review, author declaration, or patient identity is inferred from training completion.",
     }
+    suite = root / "data/supplementary/suite_v1"
+    if (suite / "suite.json").is_file():
+        record = json.loads((suite / "suite.json").read_text())
+        suite_active = queue_active(suite.parent, suite.name + ".lock")
+        suite_status = record["status"]
+        if suite_status == "RUNNING" and not suite_active:
+            suite_status = "STOPPED_REQUIRES_RESUME"
+        reports = record.get("validation_report_sha256", {})
+        report_verified = (
+            set(reports) == {"verified_validation_runs.csv", "validation_summary.json"}
+            and all((suite / name).is_file() and digest(suite / name) == checksum
+                    for name, checksum in reports.items())
+        )
+        result["supplementary"] = {
+            "status": suite_status,
+            "verified_runs": sum(run["status"] == "ARTIFACTS_VERIFIED" for run in record["runs"]),
+            "total_runs": len(record["runs"]),
+            "current_run": record.get("current_run"),
+            "queue_lock_held": suite_active,
+            "validation_report_verified": report_verified,
+        }
+        result["technical_batches_complete"] = (
+            result["technical_batches_complete"]
+            and suite_status == "ALL_SUPPLEMENTARY_VALIDATION_RUNS_VERIFIED"
+            and result["supplementary"]["verified_runs"] == result["supplementary"]["total_runs"] == 189
+            and report_verified
+        )
+    return result
 
 
 def main():
