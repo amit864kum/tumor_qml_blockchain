@@ -1,0 +1,387 @@
+{
+  "schema_version": 1,
+  "version": "1.0.0",
+  "cases": [
+    {
+      "id": "gbm-reference",
+      "label": "Glioblastoma · reference profile",
+      "diagnosis": "glioma",
+      "subtype": "glioblastoma_idh_wildtype",
+      "confirmation": "simulated_clinician_confirmed",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "age_group": "adult",
+        "diagnostic_basis": "integrated_pathology",
+        "grade": "4",
+        "idh": "wild_type",
+        "mgmt": "methylated",
+        "setting": "newly_diagnosed",
+        "surgery_history": "biopsy_or_resection",
+        "radiation_history": "none",
+        "performance_review": "appropriate_for_discussion",
+        "pregnancy": "no_current_concern",
+        "medications": "documented_no_flag",
+        "allergy": "documented_no_flag",
+        "organ_review": "documented_no_flag",
+        "marrow_review": "documented_no_flag"
+      }
+    },
+    {
+      "id": "gbm-unmethylated",
+      "label": "Glioblastoma · MGMT unmethylated",
+      "diagnosis": "glioma",
+      "subtype": "glioblastoma_idh_wildtype",
+      "confirmation": "simulated_clinician_confirmed",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "age_group": "adult",
+        "diagnostic_basis": "integrated_pathology",
+        "grade": "4",
+        "idh": "wild_type",
+        "mgmt": "unmethylated",
+        "setting": "newly_diagnosed",
+        "surgery_history": "biopsy_or_resection",
+        "radiation_history": "none",
+        "performance_review": "appropriate_for_discussion",
+        "pregnancy": "no_current_concern",
+        "medications": "documented_no_flag",
+        "allergy": "documented_no_flag",
+        "organ_review": "documented_no_flag",
+        "marrow_review": "documented_no_flag"
+      }
+    },
+    {
+      "id": "gbm-missing-mgmt",
+      "label": "Glioblastoma · MGMT pending",
+      "diagnosis": "glioma",
+      "subtype": "glioblastoma_idh_wildtype",
+      "confirmation": "simulated_clinician_confirmed",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "age_group": "adult",
+        "diagnostic_basis": "integrated_pathology",
+        "grade": "4",
+        "idh": "wild_type",
+        "mgmt": "unknown",
+        "setting": "newly_diagnosed",
+        "surgery_history": "biopsy_or_resection",
+        "radiation_history": "none",
+        "performance_review": "appropriate_for_discussion",
+        "pregnancy": "no_current_concern",
+        "medications": "documented_no_flag",
+        "allergy": "documented_no_flag",
+        "organ_review": "documented_no_flag",
+        "marrow_review": "documented_no_flag"
+      }
+    },
+    {
+      "id": "gbm-allergy",
+      "label": "Glioblastoma · hypersensitivity flagged",
+      "diagnosis": "glioma",
+      "subtype": "glioblastoma_idh_wildtype",
+      "confirmation": "simulated_clinician_confirmed",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "age_group": "adult",
+        "diagnostic_basis": "integrated_pathology",
+        "grade": "4",
+        "idh": "wild_type",
+        "mgmt": "methylated",
+        "setting": "newly_diagnosed",
+        "surgery_history": "biopsy_or_resection",
+        "radiation_history": "none",
+        "performance_review": "appropriate_for_discussion",
+        "pregnancy": "no_current_concern",
+        "medications": "documented_no_flag",
+        "allergy": "flag",
+        "organ_review": "documented_no_flag",
+        "marrow_review": "documented_no_flag"
+      }
+    },
+    {
+      "id": "gbm-conflict",
+      "label": "Glioblastoma · IDH conflict",
+      "diagnosis": "glioma",
+      "subtype": "glioblastoma_idh_wildtype",
+      "confirmation": "simulated_clinician_confirmed",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "age_group": "adult",
+        "diagnostic_basis": "integrated_pathology",
+        "grade": "4",
+        "idh": "mutant",
+        "mgmt": "methylated",
+        "setting": "newly_diagnosed",
+        "surgery_history": "biopsy_or_resection",
+        "radiation_history": "none",
+        "performance_review": "appropriate_for_discussion",
+        "pregnancy": "no_current_concern",
+        "medications": "documented_no_flag",
+        "allergy": "documented_no_flag",
+        "organ_review": "documented_no_flag",
+        "marrow_review": "documented_no_flag"
+      }
+    },
+    {
+      "id": "glioma-unknown",
+      "label": "Glioma · subtype unresolved",
+      "diagnosis": "glioma",
+      "subtype": "unknown",
+      "confirmation": "simulated_clinician_confirmed",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "age_group": "adult"
+      }
+    },
+    {
+      "id": "glioma-other",
+      "label": "Glioma · IDH-mutant astrocytoma",
+      "diagnosis": "glioma",
+      "subtype": "astrocytoma_idh_mutant",
+      "confirmation": "simulated_clinician_confirmed",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "age_group": "adult",
+        "diagnostic_basis": "integrated_pathology",
+        "idh": "mutant",
+        "grade": "4"
+      }
+    },
+    {
+      "id": "prl-reference",
+      "label": "Prolactinoma · reference profile",
+      "diagnosis": "pituitary",
+      "subtype": "prolactinoma",
+      "confirmation": "simulated_clinician_confirmed",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "age_group": "adult",
+        "diagnostic_basis": "endocrine_workup",
+        "setting": "newly_diagnosed",
+        "hormone_status": "prolactin_secreting",
+        "prolactin": "supports_prolactinoma",
+        "secondary_causes": "assessed_and_excluded",
+        "compression": "absent",
+        "pregnancy": "no_current_concern",
+        "medications": "documented_no_flag",
+        "allergy": "documented_no_flag",
+        "organ_review": "documented_no_flag",
+        "cardiovascular": "documented_no_flag"
+      }
+    },
+    {
+      "id": "prl-lab-pending",
+      "label": "Prolactinoma · lab interpretation pending",
+      "diagnosis": "pituitary",
+      "subtype": "prolactinoma",
+      "confirmation": "simulated_clinician_confirmed",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "age_group": "adult",
+        "diagnostic_basis": "endocrine_workup",
+        "setting": "newly_diagnosed",
+        "hormone_status": "prolactin_secreting",
+        "prolactin": "unknown",
+        "secondary_causes": "assessed_and_excluded",
+        "compression": "absent",
+        "pregnancy": "no_current_concern",
+        "medications": "documented_no_flag",
+        "allergy": "documented_no_flag",
+        "organ_review": "documented_no_flag",
+        "cardiovascular": "documented_no_flag"
+      }
+    },
+    {
+      "id": "prl-pregnancy-unknown",
+      "label": "Prolactinoma · pregnancy review pending",
+      "diagnosis": "pituitary",
+      "subtype": "prolactinoma",
+      "confirmation": "simulated_clinician_confirmed",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "age_group": "adult",
+        "diagnostic_basis": "endocrine_workup",
+        "setting": "newly_diagnosed",
+        "hormone_status": "prolactin_secreting",
+        "prolactin": "supports_prolactinoma",
+        "secondary_causes": "assessed_and_excluded",
+        "compression": "absent",
+        "pregnancy": "unknown",
+        "medications": "documented_no_flag",
+        "allergy": "documented_no_flag",
+        "organ_review": "documented_no_flag",
+        "cardiovascular": "documented_no_flag"
+      }
+    },
+    {
+      "id": "prl-pregnancy-flag",
+      "label": "Prolactinoma · pregnancy concern",
+      "diagnosis": "pituitary",
+      "subtype": "prolactinoma",
+      "confirmation": "simulated_clinician_confirmed",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "age_group": "adult",
+        "diagnostic_basis": "endocrine_workup",
+        "setting": "newly_diagnosed",
+        "hormone_status": "prolactin_secreting",
+        "prolactin": "supports_prolactinoma",
+        "secondary_causes": "assessed_and_excluded",
+        "compression": "absent",
+        "pregnancy": "concern",
+        "medications": "documented_no_flag",
+        "allergy": "documented_no_flag",
+        "organ_review": "documented_no_flag",
+        "cardiovascular": "documented_no_flag"
+      }
+    },
+    {
+      "id": "prl-valve-flag",
+      "label": "Prolactinoma · cardiovascular concern",
+      "diagnosis": "pituitary",
+      "subtype": "prolactinoma",
+      "confirmation": "simulated_clinician_confirmed",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "age_group": "adult",
+        "diagnostic_basis": "endocrine_workup",
+        "setting": "newly_diagnosed",
+        "hormone_status": "prolactin_secreting",
+        "prolactin": "supports_prolactinoma",
+        "secondary_causes": "assessed_and_excluded",
+        "compression": "absent",
+        "pregnancy": "no_current_concern",
+        "medications": "documented_no_flag",
+        "allergy": "documented_no_flag",
+        "organ_review": "documented_no_flag",
+        "cardiovascular": "flag"
+      }
+    },
+    {
+      "id": "pituitary-nonfunctioning",
+      "label": "Pituitary · nonfunctioning adenoma",
+      "diagnosis": "pituitary",
+      "subtype": "nonfunctioning_adenoma",
+      "confirmation": "simulated_clinician_confirmed",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "diagnostic_basis": "endocrine_workup",
+        "hormone_status": "nonfunctioning"
+      }
+    },
+    {
+      "id": "men-stable",
+      "label": "Meningioma · stable grade 1",
+      "diagnosis": "meningioma",
+      "subtype": "who_grade_1",
+      "confirmation": "simulated_clinician_confirmed",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "age_group": "adult",
+        "diagnostic_basis": "integrated_pathology",
+        "grade": "1",
+        "setting": "newly_diagnosed",
+        "symptomatic": "no",
+        "growth": "no"
+      }
+    },
+    {
+      "id": "men-growing",
+      "label": "Meningioma · growing grade 1",
+      "diagnosis": "meningioma",
+      "subtype": "who_grade_1",
+      "confirmation": "simulated_clinician_confirmed",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "age_group": "adult",
+        "diagnostic_basis": "integrated_pathology",
+        "grade": "1",
+        "setting": "newly_diagnosed",
+        "symptomatic": "no",
+        "growth": "yes",
+        "local_review": "surgery_for_discussion"
+      }
+    },
+    {
+      "id": "men-growing-no-review",
+      "label": "Meningioma · growth, local review pending",
+      "diagnosis": "meningioma",
+      "subtype": "who_grade_1",
+      "confirmation": "simulated_clinician_confirmed",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "age_group": "adult",
+        "diagnostic_basis": "integrated_pathology",
+        "grade": "1",
+        "setting": "newly_diagnosed",
+        "symptomatic": "no",
+        "growth": "yes"
+      }
+    },
+    {
+      "id": "men-recurrent",
+      "label": "Meningioma · recurrent grade 2",
+      "diagnosis": "meningioma",
+      "subtype": "recurrent_who_grade_2",
+      "confirmation": "simulated_clinician_confirmed",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "age_group": "adult",
+        "diagnostic_basis": "integrated_pathology",
+        "grade": "2",
+        "setting": "recurrent",
+        "symptomatic": "no",
+        "growth": "yes",
+        "surgery_history": "biopsy_or_resection",
+        "radiation_history": "none"
+      }
+    },
+    {
+      "id": "no-tumor",
+      "label": "No tumor · independent fictional assessment",
+      "diagnosis": "no_tumor",
+      "subtype": "independent_assessment",
+      "confirmation": "simulated_clinician_confirmed",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "diagnostic_basis": "independent_no_tumor_assessment"
+      }
+    },
+    {
+      "id": "unconfirmed",
+      "label": "Diagnosis confirmation pending",
+      "diagnosis": "glioma",
+      "subtype": "glioblastoma_idh_wildtype",
+      "confirmation": "pending",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "age_group": "adult",
+        "diagnostic_basis": "integrated_pathology",
+        "grade": "4",
+        "idh": "wild_type",
+        "mgmt": "methylated",
+        "setting": "newly_diagnosed",
+        "surgery_history": "biopsy_or_resection",
+        "radiation_history": "none",
+        "performance_review": "appropriate_for_discussion",
+        "pregnancy": "no_current_concern",
+        "medications": "documented_no_flag",
+        "allergy": "documented_no_flag",
+        "organ_review": "documented_no_flag",
+        "marrow_review": "documented_no_flag"
+      }
+    },
+    {
+      "id": "unsupported",
+      "label": "Other diagnosis · vestibular schwannoma",
+      "diagnosis": "other",
+      "subtype": "vestibular_schwannoma",
+      "confirmation": "simulated_clinician_confirmed",
+      "provenance": "authored_fictional_scenario",
+      "facts": {
+        "age_group": "adult",
+        "diagnostic_basis": "specialist_review"
+      }
+    }
+  ]
+}

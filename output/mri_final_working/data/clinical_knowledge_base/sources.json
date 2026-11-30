@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-11-20",
+  "review_type": "Automated source verification; no clinical expert review",
+  "sources": [
+    {
+      "id": "nci_adult_cns",
+      "title": "NCI adult CNS tumors patient summary",
+      "url": "https://www.cancer.gov/types/brain/patient/adult-brain-treatment-pdq",
+      "version": "PDQ web edition retrieved 2026-11-20",
+      "supporting_passage": "Certain factors affect prognosis (chance of recovery) and treatment options.",
+      "passage_section": "General Information: key points",
+      "entries": {
+        "glioma": "Glioma covers several tumor types. An image category alone does not establish subtype, grade, molecular findings, or an appropriate treatment.",
+        "meningioma": "A meningioma image category does not establish grade, symptoms, growth, or an appropriate treatment. Clinical assessment supplies information absent from this classifier."
+      }
+    },
+    {
+      "id": "nci_pituitary",
+      "title": "NCI pituitary tumors patient summary",
+      "url": "https://www.cancer.gov/types/pituitary/patient/pituitary-treatment-pdq",
+      "version": "PDQ web edition updated 2025-03-28; retrieved 2026-11-20",
+      "supporting_passage": "Drugs may be given to stop a functioning pituitary tumor from making too many hormones.",
+      "passage_section": "Drug therapy",
+      "entries": {
+        "pituitary": "Pituitary management depends on hormone activity and other clinical findings. The classifier cannot determine these or select a treatment."
+      }
+    }
+  ]
+}

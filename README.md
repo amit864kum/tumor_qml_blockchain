@@ -18,9 +18,9 @@ The [scope decision](data/e03/study_scope.md) defines the completion study. Appr
 
 The trainer and evaluator now support ResNet-50, EfficientNet-B0, MobileNetV2, all M1–M8 variants, and the augmentation-only control. See the [extension implementation](docs/extension_implementation.md) for commands and verification.
 
-The pooling/MLP baselines, configurable circuit training, validation-only temperature scaling, and abstention tools are implemented. The current research version passed **118 software tests**. The [supplementary code guide](docs/supplementary_code.md) describes the exploratory training tasks and how to check their live status.
+The pooling/MLP baselines, configurable circuit training, validation-only temperature scaling, and abstention tools are implemented. See the [final verification results](docs/final_project_test_results.md) for the current test suites and the [supplementary code guide](docs/supplementary_code.md) for the exploratory training tools.
 
-The broader extension is tracked in the [completion record](docs/extension_completion.md). All 22 post-study jobs are verified: nine attention evaluations, three circuit analyses, an overlap audit, and nine external evaluations on 221 screened images. Read the [post-study report](docs/poststudy_results.md) and download its [30 figures](data/extensions/extension_figures.zip). The expanded 72-cell training queue is running. Use `python experiments/project_status.py` to check verified counts and live queue ownership; a saved RUNNING flag alone cannot establish that a process is active. The educational information module is implemented with versioned NCI evidence and abstention. Author review, declarations, venue selection, patient independence, and clinical adjudication remain unresolved.
+The broader extension is tracked in the [completion record](docs/extension_completion.md). All 22 post-study jobs are verified, including nine attention evaluations, three circuit analyses, an overlap audit, and nine external evaluations on 221 screened images. Read the [post-study report](docs/poststudy_results.md) and download its [30 figures](data/extensions/extension_figures.zip). The expanded grid is deferred with 55 of 72 runs verified. Phase 8 recommends stopping further training on the current development data. The educational module uses versioned NCI evidence and requires a clinician-confirmation attestation. Author review, declarations, venue selection, patient independence, and clinical adjudication remain unresolved. [Phase 8 decision](docs/phase8_pooling_experiment_go_no_go.md)
 
 Project-wide documents are in [docs/](docs/). Component instructions and templates remain beside their tools. Run the documented commands from the workspace root.
 
@@ -56,13 +56,13 @@ The existing study uses `data/splits/brisc_grouped_v3_e02_masks.csv` and the ext
 
 ## MRI analysis application
 
-Install the package from the repository root with `python -m pip install -e ".[quantum]"`. The application defaults to ResNet-50 M8 seed 53, selected by validation macro-F1, and verifies the checkpoint and its calibration against the frozen study files. Include `experiments/runs/resnet50_M8_seed53/best.pt`, `data/manifests/test_selection_record.json`, `data/splits/brisc_grouped_v3_e02_masks.csv` and its `.csv.sha256` sidecar, and `data/clinical_knowledge_base/medicine_reference.json`. See the [MRI application evaluation](docs/mri_app_evaluation.md) for test metrics and confusion matrices and the [generalization review](docs/mri_generalization_review.md) for calibration, class errors, and the next test protocol.
+Use `mri-final-research-v1` for the final-year demonstration. The launcher resolves and verifies the frozen seed-53 model, policy and Phase 3 input guard before serving. Use the Python 3.12 study environment or follow the pinned setup in the [Windows release guide](docs/final_project_release_guide.md).
 
 ```powershell
-python -m tfbi_hqml.mri_app
+python -B 'D:/Tumor_quantam_machine_learning/research_release/final_v1/launch.py'
 ```
 
-The installed `tfbi-mri` command accepts the same arguments. Use `--project-dir` to point to the study files from another working directory. Open [the research prototype](http://127.0.0.1:8501/) and upload a de-identified JPEG or PNG MRI slice. It displays per-slice validation-scaled model scores, the validation abstention count, and historical test accuracy separately. Below the frozen validation threshold it shows **Uncertain—specialist review required**. Supply matching validation evidence with `--calibration` for another frozen checkpoint. The medicine information panel uses a separately selected, clinician-confirmed diagnosis to display [versioned NCI references](data/clinical_knowledge_base/medicine_reference.json). An image alone yields insufficient information to recommend a medicine.
+Open [the final research application](http://127.0.0.1:8510/) and follow the [demo guide](docs/final_project_demo_guide.md). Use `--verify-only` to check the build without starting the server. Port 8503 and the legacy commands remain available for [historical reproduction](docs/phase1_reproduction.md).
 
 ### Single-slice tumor area
 

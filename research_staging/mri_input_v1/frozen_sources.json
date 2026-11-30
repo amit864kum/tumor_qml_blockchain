@@ -1,0 +1,16 @@
+{
+  "src/tfbi_hqml/__init__.py": "eec379ed7e091961c1127ea121847e053fc92d814ee5e11edef523463e6abf4a",
+  "src/tfbi_hqml/mri_app.py": "d42f2d2c8914f4f512189b390c606e99eefc123cba02d4f170527f056a4f3c7f",
+  "src/tfbi_hqml/mri_app.html": "5256c95634efc9f31bf199053a2be9464da20408f4541bde05b5e09c4ecabfa8",
+  "src/tfbi_hqml/mri_workflow.js": "849c3b6d24825922044ce87d1433bc54a863385b5004182c5a01555288c0a7ac",
+  "src/tfbi_hqml/mri_input.py": "aeee9a7a1e27136589d1f13ee874c747e27b724dc809ca243e5bde0d4a9a361f",
+  "src/tfbi_hqml/clinical_information.py": "84c779fbebcd35bed7a1f77b59fff15754e6cc651912161b148803d27ce33f84",
+  "src/tfbi_hqml/data.py": "252e4266e53535b56a526b60961f2e4a53d0ae7e6de3af058b80abed661449e3",
+  "src/tfbi_hqml/models.py": "e5e565d84a47c07e01ab7d760bcfee35cd56aed6ab02c61fe94ed85fe2897d6e",
+  "src/tfbi_hqml/research_io.py": "807c8bf44fbe5ee73a1d008b49c445d27fae917b0514f61a35455f58758b5d43",
+  "src/tfbi_hqml/calibration.py": "60b2225a494a034e2c79cdb2d25bd48b029dfd2ef8eea6613e713ff335636b41",
+  "src/tfbi_hqml/segmentation.py": "2b479e2503d3f25c87209426421547787de298a5f0935bb0f9a62c367ae655e1",
+  "src/tfbi_hqml/train.py": "3f0bc0272b3300e2a029b95cf6d00b94350b931e56f70891aa0115eac41181be",
+  "src/tfbi_hqml/losses.py": "48ecbc5b654d4ea662fedec5801dd675976392245abdac3577788d6877ee2499",
+  "data/clinical_knowledge_base/medicine_reference.json": "b36c60ca14d22266b7538cbe02b68c7b9ebaaf128dac0fe6947a18c1809e68c7"
+}

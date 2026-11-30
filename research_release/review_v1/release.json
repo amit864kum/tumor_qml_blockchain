@@ -1,0 +1,13 @@
+{
+  "build": "mri-phase11-review-v1",
+  "files_sha256": {
+    "research_release/review_v1/launch.py": "4cc0b064be0446ad230db00581424aa648b42c1c7e4ec4e36ab2b5907c6d3247",
+    "research_release/review_v1/workflow.py": "1115b519084e2024d64dc01063e9e95abf58e77e043299ea9790116390e615db",
+    "research_release/review_v1/workflow.json": "4d343be0451096d24fe9f33607686ff151d56ea8ccd188e7733778dbfbf60f12",
+    "research_release/review_v1/page.html": "f7927de5658a96abc6895f7d9fb7ba1f788d9f27deff79e7ffd1157a4b5cf69f",
+    "research_release/review_v1/page.js": "dbc2e34c5e85e45de2f986e77fe861ea60548fccc1e0bba0972466608dd456a6",
+    "research_release/treatment_v1/release.json": "14b4fb8a7099aaaf78f372fe72ec1e496f81352be8fcc8437d4a4b067f936cba",
+    "research_release/treatment_v1/verify_browser.py": "0855b6e2554b1cecf4fd88b83e07104715c9303254867c8a6080c7176b1ef53a",
+    "research_release/treatment_v1/tests/verify_browser.cjs": "31852afd7fa62cbb66287b3954122385dc1837563b9805efb839e1b3f10d6f64"
+  }
+}

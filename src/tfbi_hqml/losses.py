@@ -51,17 +51,18 @@ def prediction_consistency(original_logits, perturbed_logits):
     ).mean()
 
 
-def m7_loss(model, images, masks, available, labels, loss_settings, augmentation_settings,
-            *, generator=None, include_consistency=True, include_mask=True,
-            include_background=True):
+def m7_loss_terms(model, images, masks, available, labels, loss_settings, augmentation_settings,
+                  *, generator=None, include_consistency=True, include_mask=True,
+                  include_background=True):
+    """Return each weighted mean and the number of images in that mean."""
     logits, attention_logits, features = model.forward_with_attention(images)
     mask = loss_settings["mask"]
-    loss = F.cross_entropy(logits, labels)
+    terms = {"base_ce": (F.cross_entropy(logits, labels), len(labels))}
     if include_mask:
         supervision, supervised_count = attention_loss(
             attention_logits, masks, available, mask["dice_smoothing"]
         )
-        loss = loss + mask["lambda_mask_initial"] * supervision
+        terms["mask"] = mask["lambda_mask_initial"] * supervision, supervised_count
         grid_count = supervised_count
     else:
         supervised_count = 0
@@ -78,7 +79,7 @@ def m7_loss(model, images, masks, available, labels, loss_settings, augmentation
         "vanished_after_augmentation": int(available.sum().item()) - paired_count,
     }
     if not include_background or not paired_count:
-        return loss, counts
+        return terms, counts
     settings = loss_settings["background_consistency"]
     protection = settings["protection_region"]
     mean = images.new_tensor([0.485, 0.456, 0.406]).view(3, 1, 1)
@@ -93,11 +94,28 @@ def m7_loss(model, images, masks, available, labels, loss_settings, augmentation
     )
     perturbed_logits, _, perturbed_features = model.forward_with_attention((transformed - mean) / std)
     gamma = loss_settings["classification"]["perturbed_ce_weight_gamma"]
-    loss = loss + gamma * F.cross_entropy(perturbed_logits, labels[eligible])
+    terms["protected_ce"] = gamma * F.cross_entropy(perturbed_logits, labels[eligible]), paired_count
     if include_consistency:
         consistency = prediction_consistency(logits[eligible], perturbed_logits)
         consistency = consistency + settings["feature_mse_weight_eta_initial"] * F.mse_loss(
             features[eligible], perturbed_features
         )
-        loss = loss + settings["lambda_background_initial"] * consistency
-    return loss, counts
+        terms["consistency"] = settings["lambda_background_initial"] * consistency, paired_count
+    return terms, counts
+
+
+def m7_loss(*args, **kwargs):
+    """Preserve the historical objective within each microbatch."""
+    terms, counts = m7_loss_terms(*args, **kwargs)
+    return sum(mean for mean, _ in terms.values()), counts
+
+
+def eligible_window_loss(microbatches):
+    """Normalize each term by its eligible image count across the window."""
+    numerators, denominators = {}, {}
+    for terms in microbatches:
+        for term, (mean, count) in terms.items():
+            if count:
+                numerators[term] = numerators.get(term, 0) + mean * count
+                denominators[term] = denominators.get(term, 0) + count
+    return sum(total / denominators[term] for term, total in numerators.items())

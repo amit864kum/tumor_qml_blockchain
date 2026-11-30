@@ -1,0 +1,107 @@
+{
+  "case_schema_version": 1,
+  "authorization_version": 1,
+  "audit_schema_version": 1,
+  "actors": {
+    "demo-observer": {
+      "role": "observer",
+      "label": "Demo observer"
+    },
+    "demo-coordinator": {
+      "role": "coordinator",
+      "label": "Demo case coordinator"
+    },
+    "demo-reviewer": {
+      "role": "reviewer",
+      "label": "Demo clinical reviewer"
+    },
+    "demo-supervisor": {
+      "role": "supervisor",
+      "label": "Demo review supervisor"
+    }
+  },
+  "permissions": {
+    "observer": [],
+    "coordinator": [
+      "amend"
+    ],
+    "reviewer": [
+      "assess",
+      "review",
+      "reject"
+    ],
+    "supervisor": [
+      "approve",
+      "reject"
+    ]
+  },
+  "amendments": {
+    "gbm-missing-mgmt": [
+      "gbm-reference",
+      "gbm-unmethylated"
+    ],
+    "gbm-reference": [
+      "gbm-missing-mgmt",
+      "gbm-allergy",
+      "gbm-conflict"
+    ],
+    "men-growing-no-review": [
+      "men-growing"
+    ],
+    "prl-reference": [
+      "prl-pregnancy-unknown",
+      "prl-valve-flag"
+    ],
+    "prl-lab-pending": [
+      "prl-reference"
+    ]
+  },
+  "reasons": {
+    "review": {
+      "findings_checked": "Fictional findings and source checked"
+    },
+    "amend": {
+      "new_fictional_evidence": "Bundled fictional evidence update"
+    },
+    "reject": {
+      "unresolved_findings": "Unresolved findings",
+      "evidence_concern": "Evidence concern",
+      "out_of_scope": "Outside review scope"
+    },
+    "approve": {
+      "review_complete": "Fictional review complete"
+    }
+  },
+  "groups": {
+    "Diagnosis and confirmation": [
+      "age_group",
+      "diagnostic_basis",
+      "grade",
+      "hormone_status",
+      "secondary_causes"
+    ],
+    "Molecular and laboratory findings": [
+      "idh",
+      "mgmt",
+      "prolactin",
+      "marrow_review"
+    ],
+    "Treatment and follow-up history": [
+      "setting",
+      "surgery_history",
+      "radiation_history",
+      "symptomatic",
+      "growth",
+      "local_review",
+      "performance_review"
+    ],
+    "Medications, allergies and safety": [
+      "medications",
+      "allergy",
+      "pregnancy",
+      "organ_review",
+      "cardiovascular",
+      "compression"
+    ]
+  }
+}

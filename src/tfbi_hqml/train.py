@@ -20,7 +20,7 @@ from torchvision.transforms import InterpolationMode
 from torchvision.transforms import functional as vision
 
 from .data import BRISCDataset, CLASS_IDS
-from .losses import m7_loss
+from .losses import eligible_window_loss, m7_loss, m7_loss_terms
 from .models import BACKBONES, ResNetM1
 
 
@@ -65,7 +65,9 @@ def augment(images, settings, masks=None, *, generator=None):
 def train_epoch(model, loader, optimizer, device, settings, accumulation,
                 *, protected_loss_settings=None, include_consistency=True,
                 generator=None, protected_generator=None, include_mask=True,
-                include_background=True):
+                include_background=True, experimental_window_loss=False):
+    if experimental_window_loss and protected_loss_settings is None:
+        raise ValueError("Experimental window aggregation requires the protected loss")
     batches = iter(loader)
     total_loss = 0.0
     sample_count = 0
@@ -73,6 +75,7 @@ def train_epoch(model, loader, optimizer, device, settings, accumulation,
     while window := list(islice(batches, accumulation)):
         count = sum(len(batch["label"]) for batch in window)
         optimizer.zero_grad(set_to_none=True)
+        window_terms = []
         for batch in window:
             images = batch["image"].to(device)
             labels = batch["label"].to(device)
@@ -83,19 +86,29 @@ def train_epoch(model, loader, optimizer, device, settings, accumulation,
             else:
                 images, masks = augment(images, settings, batch["mask"].to(device),
                                         generator=generator)
-                mean_loss, counts = m7_loss(
+                compute_loss = m7_loss_terms if experimental_window_loss else m7_loss
+                mean_loss, counts = compute_loss(
                     model, images, masks, batch["mask_available"].to(device),
                     labels, protected_loss_settings, settings, generator=protected_generator,
                     include_consistency=include_consistency,
                     include_mask=include_mask, include_background=include_background,
                 )
                 eligibility.update(counts)
+                if experimental_window_loss:
+                    window_terms.append(mean_loss)
+                    continue
                 loss = mean_loss * len(labels)
                 objective = mean_loss / len(window)
             if not torch.isfinite(loss):
                 raise ValueError("Nonfinite training loss")
             objective.backward()
             total_loss += loss.item()
+        if experimental_window_loss:
+            objective = eligible_window_loss(window_terms)
+            if not torch.isfinite(objective):
+                raise ValueError("Nonfinite experimental window loss")
+            objective.backward()
+            total_loss += objective.item() * count
         optimizer.step()
         sample_count += count
     if (protected_loss_settings is not None and include_mask
@@ -192,6 +205,13 @@ def train(args, *, model_factory=None, extension_identity=None):
     recovery_path = run_dir / "last_epoch.pt"
     resume = getattr(args, "resume", False)
     recoverable = resume or getattr(args, "save_last_epoch", False)
+    experimental_window_loss = getattr(args, "experimental_window_loss", False)
+    if experimental_window_loss:
+        future_root = (Path(__file__).resolve().parents[2] / "experiments/future_runs").resolve()
+        if run_dir == future_root or not run_dir.is_relative_to(future_root) or run_dir.exists():
+            raise ValueError("Experimental window loss requires a new directory under experiments/future_runs")
+        if recoverable or args.variant not in MASK_VARIANTS | BACKGROUND_VARIANTS:
+            raise ValueError("Experimental window loss requires a fresh mask or background variant without recovery")
     artifacts = ("best.pt", "history.json", "best_validation_predictions.csv",
                  "best_validation_metrics.json", "last_epoch.pt")
     if resume and not recovery_path.is_file():
@@ -276,6 +296,9 @@ def train(args, *, model_factory=None, extension_identity=None):
         "perturbation_review_sha256": review_hash,
         "include_consistency": include_consistency,
     }
+    if experimental_window_loss:
+        run_metadata["loss_aggregation"] = "eligible_image_window_v1"
+        run_metadata["run_scope"] = "future_experiment_only"
     if model.quantum:
         run_metadata.update(
             pennylane_version=model.representation.version,
@@ -347,7 +370,8 @@ def train(args, *, model_factory=None, extension_identity=None):
                            protected_loss_settings=cfg["loss"] if uses_protected_loss else None,
                            include_consistency=include_consistency,
                            include_mask=include_mask, include_background=include_background,
-                           generator=transform_generator, protected_generator=protected_generator)
+                           generator=transform_generator, protected_generator=protected_generator,
+                           experimental_window_loss=experimental_window_loss)
         metrics, _ = validate(model, loaders["validation"], device)
         score = metrics["macro_f1"]
         scheduler.step(score)
@@ -420,6 +444,8 @@ def main():
     parser.add_argument("--save-last-epoch", action="store_true",
                         help="Persist an atomic epoch-boundary recovery checkpoint")
     parser.add_argument("--resume", action="store_true", help="Resume from last_epoch.pt")
+    parser.add_argument("--experimental-window-loss", action="store_true",
+                        help="Normalize each loss term over eligible images in a fresh experimental run")
     parser.add_argument("--dataloader-workers", type=int,
                         help="Override data-loading concurrency for available host memory")
     train(parser.parse_args())

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Patient/study manifest v1 (synthetic research)",
+  "description": "Structural schema. The offline validator additionally verifies authoritative linkage declarations, parent relationships, exact duplicate bytes, eligibility and synthetic file provenance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "scope", "dataset_version", "linkage_registry_version", "patients", "studies", "series", "images"],
+  "properties": {
+    "schema": {"const": "patient-manifest/1"},
+    "scope": {"const": "synthetic_only"},
+    "dataset_version": {"allOf": [{"$ref": "#/$defs/id"}, {"pattern": "^SYN-DATA-"}]},
+    "linkage_registry_version": {"allOf": [{"$ref": "#/$defs/id"}, {"pattern": "^SYN-REGISTRY-"}]},
+    "patients": {"type": "array", "items": {"$ref": "#/$defs/patient"}},
+    "studies": {"type": "array", "items": {"$ref": "#/$defs/study"}},
+    "series": {"type": "array", "items": {"$ref": "#/$defs/series"}},
+    "images": {"type": "array", "items": {"$ref": "#/$defs/image"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "maxLength": 64, "pattern": "^SYN-[A-Z0-9]+(?:-[A-Z0-9]+)+$"},
+    "optional_id": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+    "partition": {"enum": ["training", "validation", "calibration", "locked_test"]},
+    "eligibility": {"enum": ["eligible", "excluded"]},
+    "exclusion": {"enum": [null, "outside_protocol", "duplicate_export", "unverified_reference", "disputed_reference", "missing_reference", "no_visible_tumor", "unavailable_input"]},
+    "patient": {
+      "type": "object", "additionalProperties": false,
+      "required": ["patient_id", "canonical_id", "partition", "linkage_state", "linkage_evidence"],
+      "properties": {
+        "patient_id": {"$ref": "#/$defs/id"}, "canonical_id": {"$ref": "#/$defs/optional_id"},
+        "partition": {"$ref": "#/$defs/partition"}, "linkage_state": {"enum": ["verified", "unknown", "ambiguous"]},
+        "linkage_evidence": {"$ref": "#/$defs/optional_id"}
+      }
+    },
+    "study": {
+      "type": "object", "additionalProperties": false,
+      "required": ["study_id", "patient_id", "partition", "dataset_id", "institution_id", "eligibility", "exclusion_reason"],
+      "properties": {
+        "study_id": {"$ref": "#/$defs/id"}, "patient_id": {"$ref": "#/$defs/optional_id"}, "partition": {"$ref": "#/$defs/partition"},
+        "dataset_id": {"$ref": "#/$defs/id"}, "institution_id": {"$ref": "#/$defs/id"},
+        "eligibility": {"$ref": "#/$defs/eligibility"}, "exclusion_reason": {"$ref": "#/$defs/exclusion"}
+      }
+    },
+    "series": {
+      "type": "object", "additionalProperties": false,
+      "required": ["series_id", "study_id", "partition", "modality", "sequence", "plane"],
+      "properties": {
+        "series_id": {"$ref": "#/$defs/id"}, "study_id": {"$ref": "#/$defs/id"}, "partition": {"$ref": "#/$defs/partition"},
+        "modality": {"enum": [null, "MR", "other"]}, "sequence": {"enum": [null, "T1", "T1_POST", "T2", "FLAIR", "other"]},
+        "plane": {"enum": [null, "axial", "coronal", "sagittal", "other"]}
+      }
+    },
+    "image": {
+      "type": "object", "additionalProperties": false,
+      "required": ["image_id", "study_id", "series_id", "partition", "kind", "position", "file_ref", "sha256", "eligibility", "exclusion_reason"],
+      "properties": {
+        "image_id": {"$ref": "#/$defs/id"}, "study_id": {"$ref": "#/$defs/id"}, "series_id": {"$ref": "#/$defs/optional_id"},
+        "partition": {"$ref": "#/$defs/partition"}, "kind": {"enum": ["slice", "volume"]},
+        "position": {"type": ["integer", "null"], "minimum": 0, "maximum": 100000},
+        "file_ref": {"type": "string", "pattern": "^images/(training|validation|calibration|locked_test)/SYN-I-[A-Z0-9-]+\\.fixture$"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "eligibility": {"$ref": "#/$defs/eligibility"}, "exclusion_reason": {"$ref": "#/$defs/exclusion"}
+      }
+    }
+  }
+}

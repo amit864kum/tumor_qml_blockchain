@@ -1,0 +1,7 @@
+rule_id,rule_version,requested_specialty,review_status,reviewer_name,qualification,decision_date,decision,rationale
+GBM-TMZ-01,1.0.0,Neuro-oncology and oncology pharmacy,PENDING_QUALIFIED_REVIEW,,,,,
+PIT-CAB-01,1.0.0,Endocrinology and clinical pharmacy,PENDING_QUALIFIED_REVIEW,,,,,
+PIT-NF-01,1.0.0,Endocrinology and pituitary neurosurgery,PENDING_QUALIFIED_REVIEW,,,,,
+MEN-OBS-01,1.0.0,Neuro-oncology or neurosurgery,PENDING_QUALIFIED_REVIEW,,,,,
+MEN-SURG-01,1.0.0,Neurosurgery,PENDING_QUALIFIED_REVIEW,,,,,
+MEN-RT-01,1.0.0,Radiation oncology,PENDING_QUALIFIED_REVIEW,,,,,

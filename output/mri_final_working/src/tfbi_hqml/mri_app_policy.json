@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "checkpoint_sha256": "bfea1f7403329abec07b9961d7aa7723cf4b5b56a9178e5d348d6dbee67645ce",
+  "manifest_sha256": "cee6b644749a0431a79fdfb29cb92bc76d885906307dc33df3d14df5b482e4af",
+  "config_sha256": "3524ebf750247636763dea89253c9a9313ff50e91beb94d8f8d52ce76909109a",
+  "run_id": "resnet50_M8_seed53",
+  "fit_split": "validation",
+  "fit_stress": "clean",
+  "fit_samples": 381,
+  "validation_membership_sha256": "cdba4f5b7a641a64b8e20224b429c456850064605e9406ccabe4ce8303f70700",
+  "fit_predictions_sha256": "156b1eb24d99f5109263f09d3631a1b7e618f12fbc86730015b0e4a02beddea7",
+  "fit_evaluation_sha256": "a0ec125895d314e9110f596849adfd0a0afd23af5d78d80d12ac6059df64faaa",
+  "temperature": 0.6371225080051024,
+  "validation_nll_before": 0.18579375597457132,
+  "validation_nll_after": 0.15389483530521986,
+  "abstention": {
+    "threshold": 0.6886108776539789,
+    "accept_none": false,
+    "validation_coverage": 0.9448818897637795,
+    "validation_accepted": 360,
+    "validation_error": 0.030555555555555555,
+    "validation_wilson_upper_error": 0.049328911570686265
+  },
+  "selection": {
+    "max_error": 0.05,
+    "min_coverage": 0.5,
+    "min_count": 20,
+    "confidence": 0.95
+  },
+  "scope": "Exploratory validation-fitted calibration and abstention. Model selection and both fits reuse validation. Wilson bounds searched on this set are descriptive, not simultaneous or clinical guarantees. No test labels used in fitting.",
+  "historical_test": {
+    "samples": 383,
+    "accuracy": 0.9086161879895561,
+    "report_sha256": "0aeb90373d4fc8acc0e3e2884e2729a5aa4295ba5d9000b2be83dca75fd27183",
+    "predictions_sha256": "30209d4d685bd6fe667d24a31e4bd9f98613ae5e8fd65786193a1a9ce6bfc5a8",
+    "report_scope": "Historical clean BRISC held-out results; archived predictions for a previously evaluated checkpoint",
+    "retrospective_policy_abstained": 22,
+    "retrospective_policy_accepted_correct": 334
+  }
+}

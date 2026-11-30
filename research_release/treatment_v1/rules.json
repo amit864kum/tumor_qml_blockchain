@@ -1,0 +1,640 @@
+{
+  "schema_version": 1,
+  "version": "1.0.0",
+  "fields": {
+    "age_group": {
+      "label": "Age group",
+      "values": [
+        "adult",
+        "pediatric",
+        "unknown"
+      ]
+    },
+    "diagnostic_basis": {
+      "label": "Diagnostic basis",
+      "values": [
+        "integrated_pathology",
+        "endocrine_workup",
+        "specialist_review",
+        "independent_no_tumor_assessment",
+        "unknown"
+      ]
+    },
+    "grade": {
+      "label": "CNS WHO grade",
+      "values": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "unknown"
+      ]
+    },
+    "idh": {
+      "label": "IDH status",
+      "values": [
+        "wild_type",
+        "mutant",
+        "unknown"
+      ]
+    },
+    "mgmt": {
+      "label": "MGMT promoter",
+      "values": [
+        "methylated",
+        "unmethylated",
+        "unknown"
+      ]
+    },
+    "setting": {
+      "label": "Treatment setting",
+      "values": [
+        "newly_diagnosed",
+        "recurrent",
+        "unknown"
+      ]
+    },
+    "surgery_history": {
+      "label": "Surgery history",
+      "values": [
+        "biopsy_or_resection",
+        "none",
+        "unknown"
+      ]
+    },
+    "radiation_history": {
+      "label": "Radiation history",
+      "values": [
+        "none",
+        "prior",
+        "unknown"
+      ]
+    },
+    "performance_review": {
+      "label": "Combined treatment fitness review",
+      "values": [
+        "appropriate_for_discussion",
+        "concern",
+        "unknown"
+      ]
+    },
+    "pregnancy": {
+      "label": "Pregnancy or lactation review",
+      "values": [
+        "no_current_concern",
+        "concern",
+        "unknown"
+      ]
+    },
+    "medications": {
+      "label": "Current medication and interaction review",
+      "values": [
+        "documented_no_flag",
+        "flag",
+        "unknown"
+      ]
+    },
+    "allergy": {
+      "label": "Relevant drug hypersensitivity review",
+      "values": [
+        "documented_no_flag",
+        "flag",
+        "unknown"
+      ]
+    },
+    "organ_review": {
+      "label": "Renal and hepatic review",
+      "values": [
+        "documented_no_flag",
+        "flag",
+        "unknown"
+      ]
+    },
+    "marrow_review": {
+      "label": "Baseline blood count review",
+      "values": [
+        "documented_no_flag",
+        "flag",
+        "unknown"
+      ]
+    },
+    "hormone_status": {
+      "label": "Hormone secretion",
+      "values": [
+        "prolactin_secreting",
+        "nonfunctioning",
+        "unknown"
+      ]
+    },
+    "prolactin": {
+      "label": "Prolactin result interpreted by the specialist",
+      "values": [
+        "supports_prolactinoma",
+        "does_not_support",
+        "unknown"
+      ]
+    },
+    "secondary_causes": {
+      "label": "Other causes of elevated prolactin",
+      "values": [
+        "assessed_and_excluded",
+        "unresolved",
+        "unknown"
+      ]
+    },
+    "cardiovascular": {
+      "label": "Cardiovascular and fibrosis review",
+      "values": [
+        "documented_no_flag",
+        "flag",
+        "unknown"
+      ]
+    },
+    "compression": {
+      "label": "Compressive or acute concerns",
+      "values": [
+        "absent",
+        "present",
+        "unknown"
+      ]
+    },
+    "symptomatic": {
+      "label": "Symptoms attributed to this tumor",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "growth": {
+      "label": "Documented tumor growth",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "local_review": {
+      "label": "Specialist surgical and anatomy review",
+      "values": [
+        "surgery_for_discussion",
+        "not_documented_or_unsuitable",
+        "unknown"
+      ]
+    }
+  },
+  "sources": {
+    "cns": {
+      "title": "NCI CNS Tumors Treatment (PDQ)",
+      "url": "https://www.cancer.gov/types/brain/hp/adult-brain-treatment-pdq",
+      "version": "2025-03-28",
+      "location": "Glioblastomas treatment",
+      "verified_on": "2026-11-30",
+      "recheck_by": "2027-05-29"
+    },
+    "asco": {
+      "title": "ASCO–SNO diffuse glioma rapid update",
+      "url": "https://doi.org/10.1200/JCO-25-00250",
+      "version": "2025",
+      "location": "Recommendations 2.2–2.4",
+      "verified_on": "2026-11-30",
+      "recheck_by": "2027-05-29"
+    },
+    "tmz": {
+      "title": "DailyMed TEMODAR label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=046a9011-3911-4d3f-a15f-fbb56d5aad56",
+      "version": "2026-02",
+      "location": "Indications, contraindications and warnings",
+      "verified_on": "2026-11-30",
+      "recheck_by": "2027-05-29"
+    },
+    "pit": {
+      "title": "NCI Pituitary Tumors Treatment (PDQ)",
+      "url": "https://www.cancer.gov/types/pituitary/hp/pituitary-treatment-pdq",
+      "version": "2024-12-17",
+      "location": "Prolactin-producing and nonfunctioning tumors",
+      "verified_on": "2026-11-30",
+      "recheck_by": "2027-05-29"
+    },
+    "consensus": {
+      "title": "Pituitary Society prolactinoma consensus",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37670148/",
+      "version": "2023 (corrigendum 2024)",
+      "location": "Diagnostic workup, dopamine agonists and special populations",
+      "verified_on": "2026-11-30",
+      "recheck_by": "2027-05-29"
+    },
+    "cab": {
+      "title": "DailyMed cabergoline label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e497366b-a124-4d7f-bd45-a883c392d4bb",
+      "version": "2026-06",
+      "location": "Indications, contraindications, warnings and pregnancy",
+      "verified_on": "2026-11-30",
+      "recheck_by": "2027-05-29"
+    },
+    "eano": {
+      "title": "EANO meningioma management guideline",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8563316/",
+      "version": "2021",
+      "location": "Key recommendations and WHO grade 1",
+      "verified_on": "2026-11-30",
+      "recheck_by": "2027-05-29"
+    },
+    "eano_target": {
+      "title": "EANO meningioma molecular testing guideline",
+      "url": "https://doi.org/10.1093/neuonc/noae253",
+      "version": "2025 issue",
+      "location": "Clinical background and pharmacotherapy evidence",
+      "verified_on": "2026-11-30",
+      "recheck_by": "2027-05-29"
+    }
+  },
+  "pathways": [
+    {
+      "id": "GBM-ADULT",
+      "diagnosis": "glioma",
+      "subtype": "glioblastoma_idh_wildtype",
+      "required": [
+        "age_group",
+        "diagnostic_basis",
+        "grade",
+        "idh",
+        "mgmt",
+        "setting",
+        "surgery_history",
+        "radiation_history",
+        "performance_review",
+        "pregnancy",
+        "medications",
+        "allergy",
+        "organ_review",
+        "marrow_review"
+      ],
+      "concerns": {
+        "age_group": [
+          "pediatric"
+        ],
+        "diagnostic_basis": [
+          "specialist_review",
+          "endocrine_workup",
+          "independent_no_tumor_assessment"
+        ],
+        "setting": [
+          "recurrent"
+        ],
+        "surgery_history": [
+          "none"
+        ],
+        "radiation_history": [
+          "prior"
+        ],
+        "performance_review": [
+          "concern"
+        ],
+        "pregnancy": [
+          "concern"
+        ],
+        "medications": [
+          "flag"
+        ],
+        "allergy": [
+          "flag"
+        ],
+        "organ_review": [
+          "flag"
+        ],
+        "marrow_review": [
+          "flag"
+        ]
+      },
+      "conflicts": {
+        "grade": [
+          "1",
+          "2",
+          "3"
+        ],
+        "idh": [
+          "mutant"
+        ]
+      },
+      "rules": [
+        {
+          "id": "GBM-TMZ-01",
+          "version": "1.0.0",
+          "review_status": "PENDING_QUALIFIED_REVIEW",
+          "last_verified": "2026-11-30",
+          "kind": "medicine",
+          "name": "Radiotherapy with temozolomide",
+          "role": "A temozolomide-containing chemoradiation option for neuro-oncology review.",
+          "reason": "The fictional adult case matches the newly diagnosed, tissue-confirmed IDH-wild-type grade 4 pathway after tissue sampling, with combined treatment documented for discussion.",
+          "limitations": [
+            "MGMT is recorded for context. Either reported methylation result can enter this narrow combined-treatment example.",
+            "Documented screening is incomplete for real prescribing. Verify hypersensitivity (including dacarbazine), blood counts, liver function and reproductive risk."
+          ],
+          "source_ids": [
+            "asco",
+            "cns",
+            "tmz"
+          ],
+          "match": []
+        }
+      ]
+    },
+    {
+      "id": "PIT-PRL",
+      "diagnosis": "pituitary",
+      "subtype": "prolactinoma",
+      "required": [
+        "age_group",
+        "diagnostic_basis",
+        "setting",
+        "hormone_status",
+        "prolactin",
+        "secondary_causes",
+        "compression",
+        "pregnancy",
+        "medications",
+        "allergy",
+        "organ_review",
+        "cardiovascular"
+      ],
+      "concerns": {
+        "age_group": [
+          "pediatric"
+        ],
+        "diagnostic_basis": [
+          "integrated_pathology",
+          "specialist_review",
+          "independent_no_tumor_assessment"
+        ],
+        "setting": [
+          "recurrent"
+        ],
+        "secondary_causes": [
+          "unresolved"
+        ],
+        "compression": [
+          "present"
+        ],
+        "pregnancy": [
+          "concern"
+        ],
+        "medications": [
+          "flag"
+        ],
+        "allergy": [
+          "flag"
+        ],
+        "organ_review": [
+          "flag"
+        ],
+        "cardiovascular": [
+          "flag"
+        ]
+      },
+      "conflicts": {
+        "hormone_status": [
+          "nonfunctioning"
+        ],
+        "prolactin": [
+          "does_not_support"
+        ]
+      },
+      "rules": [
+        {
+          "id": "PIT-CAB-01",
+          "version": "1.0.0",
+          "review_status": "PENDING_QUALIFIED_REVIEW",
+          "last_verified": "2026-11-30",
+          "kind": "medicine",
+          "name": "Cabergoline",
+          "role": "Dopamine agonist option for endocrinology review.",
+          "reason": "The fictional adult case includes a specialist-interpreted prolactin result and independent confirmation of a prolactin-secreting adenoma.",
+          "limitations": [
+            "This branch excludes pregnancy or lactation concerns, compressive presentations and unresolved secondary causes.",
+            "Verify interaction, ergot hypersensitivity, blood pressure, valvular, fibrosis and other safety factors. Evidence does not establish suitability for an individual."
+          ],
+          "source_ids": [
+            "pit",
+            "consensus",
+            "cab"
+          ],
+          "match": []
+        }
+      ]
+    },
+    {
+      "id": "PIT-NF",
+      "diagnosis": "pituitary",
+      "subtype": "nonfunctioning_adenoma",
+      "required": [
+        "diagnostic_basis",
+        "hormone_status"
+      ],
+      "concerns": {
+        "diagnostic_basis": [
+          "integrated_pathology",
+          "specialist_review",
+          "independent_no_tumor_assessment"
+        ]
+      },
+      "conflicts": {
+        "hormone_status": [
+          "prolactin_secreting"
+        ]
+      },
+      "rules": [
+        {
+          "id": "PIT-NF-01",
+          "version": "1.0.0",
+          "review_status": "PENDING_QUALIFIED_REVIEW",
+          "last_verified": "2026-11-30",
+          "kind": "no_medicine",
+          "name": "Specialist pituitary assessment",
+          "role": "Scope boundary for the synthetic nonfunctioning adenoma pathway.",
+          "reason": "The endocrine workup characterizes this adenoma as nonfunctioning. The prolactinoma medicine rule does not apply.",
+          "limitations": [
+            "Local management depends on size, growth, anatomy and visual findings. The demo leaves replacement therapy and selected off-label situations outside this pathway."
+          ],
+          "source_ids": [
+            "pit"
+          ],
+          "match": []
+        }
+      ]
+    },
+    {
+      "id": "MEN-WHO1",
+      "diagnosis": "meningioma",
+      "subtype": "who_grade_1",
+      "required": [
+        "age_group",
+        "diagnostic_basis",
+        "grade",
+        "setting",
+        "symptomatic",
+        "growth"
+      ],
+      "concerns": {
+        "age_group": [
+          "pediatric"
+        ],
+        "diagnostic_basis": [
+          "specialist_review",
+          "endocrine_workup",
+          "independent_no_tumor_assessment"
+        ],
+        "setting": [
+          "recurrent"
+        ]
+      },
+      "conflicts": {
+        "grade": [
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      "rules": [
+        {
+          "id": "MEN-OBS-01",
+          "version": "1.0.0",
+          "review_status": "PENDING_QUALIFIED_REVIEW",
+          "last_verified": "2026-11-30",
+          "kind": "non_drug",
+          "name": "Observation",
+          "role": "A monitoring approach for specialist discussion.",
+          "reason": "The documented fictional grade 1 case has no tumor-related symptoms or recorded growth.",
+          "limitations": [
+            "Location, size, growth trajectory and individual circumstances warrant specialist assessment."
+          ],
+          "source_ids": [
+            "eano",
+            "eano_target"
+          ],
+          "match": [
+            {
+              "symptomatic": [
+                "no"
+              ],
+              "growth": [
+                "no"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MEN-SURG-01",
+          "version": "1.0.0",
+          "review_status": "PENDING_QUALIFIED_REVIEW",
+          "last_verified": "2026-11-30",
+          "kind": "non_drug",
+          "name": "Surgical evaluation",
+          "role": "A local procedural option for specialist discussion.",
+          "reason": "The fictional case has symptoms attributed to the tumor or documented growth. Its local evaluation supports discussing surgery.",
+          "limitations": [
+            "Resectability, procedural risk and alternatives require specialist assessment."
+          ],
+          "source_ids": [
+            "eano",
+            "eano_target"
+          ],
+          "match": [
+            {
+              "symptomatic": [
+                "yes"
+              ],
+              "local_review": [
+                "surgery_for_discussion"
+              ]
+            },
+            {
+              "growth": [
+                "yes"
+              ],
+              "local_review": [
+                "surgery_for_discussion"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MEN-REC",
+      "diagnosis": "meningioma",
+      "subtype": "recurrent_who_grade_2",
+      "required": [
+        "age_group",
+        "diagnostic_basis",
+        "grade",
+        "setting",
+        "surgery_history",
+        "radiation_history"
+      ],
+      "concerns": {
+        "age_group": [
+          "pediatric"
+        ],
+        "diagnostic_basis": [
+          "specialist_review",
+          "endocrine_workup",
+          "independent_no_tumor_assessment"
+        ],
+        "surgery_history": [
+          "none"
+        ],
+        "radiation_history": [
+          "prior"
+        ]
+      },
+      "conflicts": {
+        "grade": [
+          "1",
+          "3",
+          "4"
+        ],
+        "setting": [
+          "newly_diagnosed"
+        ]
+      },
+      "rules": [
+        {
+          "id": "MEN-RT-01",
+          "version": "1.0.0",
+          "review_status": "PENDING_QUALIFIED_REVIEW",
+          "last_verified": "2026-11-30",
+          "kind": "non_drug",
+          "name": "Fractionated radiotherapy",
+          "role": "A local radiation option for specialist discussion.",
+          "reason": "The fictional case has tissue-confirmed recurrent grade 2 meningioma after surgery with no prior radiotherapy recorded.",
+          "limitations": [
+            "Prior treatment, location, volume and radiation risks require specialist assessment."
+          ],
+          "source_ids": [
+            "eano",
+            "eano_target"
+          ],
+          "match": []
+        }
+      ]
+    },
+    {
+      "id": "NO-TUMOR",
+      "diagnosis": "no_tumor",
+      "subtype": "independent_assessment",
+      "required": [
+        "diagnostic_basis"
+      ],
+      "concerns": {},
+      "conflicts": {
+        "diagnostic_basis": [
+          "integrated_pathology",
+          "endocrine_workup",
+          "specialist_review"
+        ]
+      },
+      "rules": []
+    }
+  ]
+}

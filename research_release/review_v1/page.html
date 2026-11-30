@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fictional Clinician Review Workspace</title>
+  <style>
+    :root { font: 16px/1.55 system-ui, sans-serif; background: #f0f4f6; color: #142836; }
+    body { max-width: 76rem; margin: 0 auto; padding: 1.5rem; }
+    a { color: #14576c; }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); margin-bottom: .45rem; line-height: 1.15; }
+    h2, h3, h4 { line-height: 1.25; }
+    h2:first-child { margin-top: 0; }
+    .notice { background: #fff6dd; border-left: .3rem solid #8c5b12; padding: .85rem 1rem; }
+    section { min-width: 0; background: #fff; border: 1px solid #c9d7de; border-radius: .7rem; padding: 1.2rem; margin-bottom: 1rem; }
+    #login-panel { max-width: 34rem; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: .85rem; }
+    .toolbar > div { flex: 1 1 18rem; }
+    .columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 1rem; }
+    select, input[type=password], button { font: inherit; padding: .5rem .6rem; border-radius: .35rem; }
+    select, input[type=password] { display: block; width: 100%; max-width: 100%; border: 1px solid #657986; }
+    input[type=password] { box-sizing: border-box; }
+    label { display: block; font-weight: 600; }
+    button { border: 1px solid #245366; color: #153447; background: #edf5f8; cursor: pointer; }
+    button.primary { background: #18536a; color: #fff; }
+    button:disabled { opacity: .55; cursor: default; }
+    #role, #notice, #state { font-weight: 600; }
+    #notice { min-height: 1.55em; }
+    #actions > div { margin-top: .8rem; }
+    #actions button { margin-top: .4rem; }
+    dt { font-weight: 600; }
+    dd { margin: 0 0 .4rem; }
+    article, #history li { border-top: 1px solid #d7e0e5; margin-top: .75rem; padding-top: .65rem; }
+    details summary { cursor: pointer; font-weight: 600; }
+    .hash { overflow-wrap: anywhere; font-size: .82rem; }
+    :focus-visible { outline: 3px solid #066bac; outline-offset: 2px; }
+    @media (max-width: 53rem) { .columns { grid-template-columns: 1fr; } }
+  </style>
+  <script defer src="/review-workspace/page.js"></script>
+</head>
+<body>
+  <header>
+    <a href="/">Back to MRI research</a>
+    <h1>Fictional Clinician Review Workspace</h1>
+    <p class="notice"><strong>Research staging with bundled fictional cases only.</strong> A review decision records completion of a simulation. No medication should be prescribed or taken based on this output.</p>
+  </header>
+  <main>
+    <section id="login-panel" aria-labelledby="login-title">
+      <h2 id="login-title">Sign in to a fictional role</h2>
+      <form id="login">
+        <p><label for="actor">Fictional actor</label>
+        <select id="actor">
+          <option value="demo-reviewer">Demo clinical reviewer</option>
+          <option value="demo-supervisor">Demo review supervisor</option>
+          <option value="demo-coordinator">Demo case coordinator</option>
+          <option value="demo-observer">Demo observer</option>
+        </select></p>
+        <p><label for="code">Current local console code</label>
+        <input id="code" type="password" required autocomplete="off" maxlength="64"></p>
+        <button class="primary">Sign in</button>
+      </form>
+    </section>
+    <p id="notice" role="status"></p>
+    <div id="workspace" hidden>
+      <section class="toolbar" aria-label="Case and session">
+        <div><span id="role"></span><label for="case-select">Bundled case (original scenario)</label>
+        <select id="case-select"><option value="">Choose a fictional case</option></select></div>
+        <button id="logout" type="button">Sign out</button>
+      </section>
+      <div id="case-panel" hidden>
+        <div class="columns">
+          <section aria-labelledby="profile-title">
+            <h2 id="profile-title">Fictional evidence</h2>
+            <div id="profile"></div>
+          </section>
+          <section aria-labelledby="options-title">
+            <h2 id="options-title">Option assessment</h2>
+            <p id="state"></p>
+            <div id="assessment"></div>
+            <div id="actions"></div>
+          </section>
+        </div>
+        <section aria-labelledby="audit-title">
+          <h2 id="audit-title">Fictional review history</h2>
+          <div id="history"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

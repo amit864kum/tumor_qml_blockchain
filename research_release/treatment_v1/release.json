@@ -1,0 +1,13 @@
+{
+  "build": "mri-phase10-treatment-v1",
+  "files_sha256": {
+    "research_release/treatment_v1/launch.py": "6231738085b8076c9613c5fb224357cb661b3474acfac8149d29e5de8ff91b10",
+    "research_release/treatment_v1/engine.py": "d54ae7398e05ea8e57d7de7a4223577605200daf6a66c07e62955cb78b8db26f",
+    "research_release/treatment_v1/rules.json": "081d73e7159eee626f2063c9304d589a77d40e31a4d77b8ac77be2b5a95f12f9",
+    "research_release/treatment_v1/cases.json": "c82ef83cc367dae58c4477d44db86e380a7761d709f4df67edd372183e1f2710",
+    "research_release/treatment_v1/page.html": "43939cef03b06bc9efb3244d072a6edd54583d2e13386d47f77d734df5c198f7",
+    "research_release/treatment_v1/page.js": "1bc32f319bdf9bd7595fe6b7fb84adb0137e4940bc7174a894b2252ac9a3831c",
+    "research_release/final_v1/release.json": "5db301b3e4d4dda7f7e34e423775db390c57c1eddfd2c9f7a503babc70ac01de",
+    "research_release/final_v1/launch.py": "a9953a8350437e4b2bda33b1ffb6b3d197076bdbab57e96be16292a770d021d6"
+  }
+}

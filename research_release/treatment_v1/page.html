@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research Treatment-Options Recommender</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #142529; background: #f1f6f6; }
+    body { max-width: 76rem; margin: 0 auto; padding: 1.5rem; line-height: 1.55; }
+    h1 { font-size: clamp(1.6rem, 4vw, 2.5rem); line-height: 1.15; }
+    h2, h3 { line-height: 1.2; }
+    a { color: #095a55; }
+    .notice { background: #fff8e8; border-left: .3rem solid #96600c; padding: 1rem; }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.25rem; }
+    section { border: 1px solid #ccd9d9; background: #fff; padding: 1.25rem; border-radius: .75rem; }
+    label, select, button, summary { font-weight: 600; }
+    select, button { font: inherit; max-width: 100%; padding: .6rem; border-radius: .35rem; }
+    select { display: block; margin: .3rem 0 1rem; width: 100%; }
+    button { display: block; margin-top: 1rem; background: #12665e; color: #fff; border: 0; }
+    button:disabled { opacity: .65; }
+    dd { margin: 0 0 .5rem; }
+    dt { font-weight: 600; }
+    article { border-top: 1px solid #ccd9d9; margin-top: 1rem; padding-top: 1rem; }
+    summary { cursor: pointer; }
+    :focus-visible { outline: 3px solid #1559a3; outline-offset: 2px; }
+    @media (max-width: 54rem) { main { grid-template-columns: 1fr; } }
+  </style>
+  <script src="/treatment-options/page.js" defer></script>
+</head>
+<body>
+  <header>
+    <a href="/">Back to MRI research and educational references</a>
+    <h1>Research Treatment-Options Recommender</h1>
+    <p class="notice"><strong>Research demonstration only. Not validated for real patient treatment decisions. No medication should be prescribed or taken based on this output.</strong></p>
+  </header>
+  <main>
+    <section aria-labelledby="case-title">
+      <h2 id="case-title">Fictional clinical case</h2>
+      <p>Choose a bundled case and review its structured facts. Fields are read-only. Each case is independent of the MRI classifier.</p>
+      <form id="case-form">
+        <label for="case-choice">Demo profile</label>
+        <select id="case-choice" required><option value="">Choose a profile</option></select>
+        <label><input id="confirmation" type="checkbox" required> I confirm this is a bundled fictional case and is independent of the MRI output.</label>
+        <button id="run-case" disabled>Evaluate case</button>
+      </form>
+      <details id="case-details" hidden>
+        <summary>Review structured findings</summary>
+        <dl id="case-facts"></dl>
+      </details>
+    </section>
+    <section aria-labelledby="result-title">
+      <h2 id="result-title">Option review</h2>
+      <p id="case-status" role="status">Choose a fictional case to begin.</p>
+      <div id="outcome"></div>
+    </section>
+  </main>
+</body>
+</html>
