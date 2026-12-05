@@ -12,6 +12,11 @@ from torch.utils.data import DataLoader
 from tfbi_hqml.data import BRISCDataset, CLASS_IDS
 from tfbi_hqml.research_io import digest, load_selected_model, read_csv, write_json
 
+if __package__:
+    from .overlap_screen import protected_development_groups
+else:
+    from overlap_screen import protected_development_groups
+
 
 ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / 'output/mri_final_working'
@@ -50,14 +55,11 @@ def build_datasets():
     assert sum(r['publisher_split'] == 'test' for r in protected) == 889
     assert any(r['relative_path'] == reported_failure for r in protected)
     slices = read_csv(MANIFEST)
-    brisc_test = [r for r in slices if r['final_split'] == 'test']
-    file_hashes = {r['file_sha256'] for r in protected + brisc_test}
-    pixel_hashes = {r['pixel_sha256'] for r in protected} | {r['decoded_pixel_sha256'] for r in brisc_test}
-    blocked = {r['leakage_group_id'] for r in slices if r['file_sha256'] in file_hashes or
-               r['decoded_pixel_sha256'] in pixel_hashes}
+    data_root = ROOT / 'data/raw/brisc2025/brisc2025'
+    blocked = protected_development_groups(slices, protected, data_root)
     result, excluded = {}, {}
     for split in ('train', 'validation'):
-        data = BRISCDataset(MANIFEST, ROOT / 'data/raw/brisc2025/brisc2025', split, load_masks=False)
+        data = BRISCDataset(MANIFEST, data_root, split, load_masks=False)
         excluded[split] = dict(Counter(row['class_label'] for row, _, _ in data.records if
                                        row['leakage_group_id'] in blocked))
         data.records = [item for item in data.records if item[0]['leakage_group_id'] not in blocked]

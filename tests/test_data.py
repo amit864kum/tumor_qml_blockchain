@@ -9,7 +9,7 @@ import torch
 from PIL import Image
 from torch.utils.data import DataLoader
 
-from tfbi_hqml.data import BRISCDataset, CLASS_IDS, REQUIRED_FIELDS, SPLITS
+from tfbi_hqml.data import BRISCDataset, CLASS_IDS, IMAGE_MEAN, IMAGE_STD, REQUIRED_FIELDS, SPLITS, prepare_slice
 from tfbi_hqml.train import augment
 
 
@@ -66,6 +66,28 @@ def test_loads_aligned_masks_and_batches_without_accessing_test_files(frozen_dat
     expected = torch.zeros((224, 224), dtype=torch.bool)
     expected[84:140, 56:168] = True
     assert torch.equal(batch["mask"][0, 0], expected)
+
+
+def test_experimental_384_preserves_geometry_normalization_and_mask_alignment(frozen_data):
+    manifest, _, _ = frozen_data
+    dataset = BRISCDataset(manifest, manifest.parent, "train", input_size=384)
+    item = dataset[0]
+    assert item["image"].shape == (3, 384, 384)
+    assert item["content_box"].tolist() == [0, 96, 384, 192]
+    intensity = torch.zeros((1, 384, 384))
+    intensity[:, 96:288] = 30 / 255
+    expected = (intensity - IMAGE_MEAN) / IMAGE_STD
+    assert torch.equal(item["image"], expected)
+    assert torch.equal(dataset[0]["image"], expected)
+    mask = torch.zeros((1, 384, 384), dtype=torch.bool)
+    mask[:, 144:240, 96:288] = True
+    assert torch.equal(item["mask"], mask)
+    assert dataset[1]["mask"].shape == mask.shape
+    assert not dataset[1]["mask"].any()
+    with pytest.raises(ValueError, match="Input size"):
+        prepare_slice(Image.new("L", (32, 16)), input_size=320)
+    with pytest.raises(ValueError, match="test split is locked"):
+        BRISCDataset(manifest, manifest.parent, "test", input_size=384)
 
 
 def test_refuses_test_access_and_manifest_tampering(frozen_data):
@@ -174,3 +196,40 @@ def test_rejects_patient_overlap_even_with_distinct_group_ids(frozen_data):
     freeze()
     with pytest.raises(ValueError, match="Cross-split leakage through source_patient_id"):
         BRISCDataset(manifest, manifest.parent, "train")
+
+
+@pytest.mark.parametrize("variant", ("M7", "M8"))
+def test_protected_variants_train_with_experimental_window_loss(frozen_data, tmp_path, variant, monkeypatch):
+    from argparse import Namespace
+    import json
+    from pathlib import Path
+    import yaml
+    import tfbi_hqml.train as training
+
+    manifest, _, _ = frozen_data
+    config = yaml.safe_load((Path(__file__).resolve().parents[1] / "config.yaml").read_text())
+    config["training"].update(microbatch_size=3, gradient_accumulation_steps=2)
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text(yaml.safe_dump(config))
+    review_path = tmp_path / "review.json"
+    review_path.write_text(json.dumps({
+        "approved": True, "reviewer": "Synthetic test",
+        "config_sha256": hashlib.sha256(config_path.read_bytes()).hexdigest(),
+        "manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
+    }))
+    (tmp_path / "test_glioma.png").unlink()
+    monkeypatch.setattr(training, "__file__", str(tmp_path / "src/tfbi_hqml/train.py"))
+    run = tmp_path / "experiments/future_runs" / variant
+    training.train(Namespace(
+        config=config_path, manifest=manifest, data_root=tmp_path, run_dir=run,
+        backbone="resnet50", variant=variant, seed=53, epochs=1, verify_hashes=True,
+        no_pretrained=True, perturbation_review=review_path, dataloader_workers=0,
+        experimental_window_loss=True,
+    ))
+
+    history = json.loads((run / "history.json").read_text())
+    assert history["loss_aggregation"] == "eligible_image_window_v1"
+    assert history["variant"] == variant
+    assert len(history["epochs"]) == 1
+    assert (run / "best.pt").is_file()
+    assert json.loads((run / "best_validation_metrics.json").read_text())["n"] == 4

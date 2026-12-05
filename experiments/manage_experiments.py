@@ -13,9 +13,7 @@ import math
 import os
 import platform
 import shlex
-import subprocess
-import sys
-from collections import Counter, defaultdict
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 

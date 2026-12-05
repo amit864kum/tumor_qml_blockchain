@@ -14,6 +14,7 @@ from torch.utils.data import Dataset
 CLASS_IDS = {"glioma": 0, "meningioma": 1, "pituitary": 2, "no_tumor": 3}
 IMAGE_MEAN = torch.tensor([0.485, 0.456, 0.406]).view(3, 1, 1)
 IMAGE_STD = torch.tensor([0.229, 0.224, 0.225]).view(3, 1, 1)
+SLICE_INPUT_SIZES = (224, 384)
 SPLITS = ("train", "validation", "test")
 IDENTITY_FIELDS = (
     "leakage_group_id",
@@ -113,13 +114,15 @@ def _data_path(root: Path, relative: str) -> Path:
     return resolved
 
 
-def prepare_slice(source):
+def prepare_slice(source, *, input_size: int = 224):
     """Apply the study's grayscale, letterbox, and normalization steps."""
+    if type(input_size) is not int or input_size not in SLICE_INPUT_SIZES:
+        raise ValueError(f"Input size must be one of {SLICE_INPUT_SIZES}")
     image = source.convert("L")
-    scale = 224 / max(image.size)
+    scale = input_size / max(image.size)
     size = tuple(max(1, round(dimension * scale)) for dimension in image.size)
-    offset = tuple((224 - dimension) // 2 for dimension in size)
-    canvas = Image.new("L", (224, 224))
+    offset = tuple((input_size - dimension) // 2 for dimension in size)
+    canvas = Image.new("L", (input_size, input_size))
     canvas.paste(image.resize(size, Image.Resampling.BILINEAR), offset)
     intensity = torch.from_numpy(np.array(canvas)).float().div_(255).repeat(3, 1, 1)
     return (intensity - IMAGE_MEAN) / IMAGE_STD, offset, size
@@ -138,6 +141,7 @@ class BRISCDataset(Dataset):
         unlock_final_test: bool = False,
         load_masks: bool = True,
         expected_manifest_sha256: str | None = None,
+        input_size: int = 224,
     ):
         if split not in SPLITS:
             raise ValueError(f"Unknown split: {split!r}")
@@ -149,6 +153,7 @@ class BRISCDataset(Dataset):
         root = Path(data_root).resolve()
         self.records = []
         self.verify_hashes = verify_hashes
+        self.input_size = input_size
         for row in rows:
             if row["final_split"] == split:
                 image = _data_path(root, row["relative_path"])
@@ -166,11 +171,11 @@ class BRISCDataset(Dataset):
             raise ValueError(f"Image SHA-256 differs from the manifest: {image_path}")
         with Image.open(io.BytesIO(content)) as source:
             image_size = source.size
-            image, offset, size = prepare_slice(source)
+            image, offset, size = prepare_slice(source, input_size=self.input_size)
 
         # The placeholder supports default DataLoader collation. Consumers must
         # gate mask-dependent operations on mask_available.
-        mask = torch.zeros((1, 224, 224), dtype=torch.bool)
+        mask = torch.zeros((1, self.input_size, self.input_size), dtype=torch.bool)
         if mask_path is not None:
             with Image.open(mask_path) as source:
                 if source.size != image_size:
@@ -179,7 +184,7 @@ class BRISCDataset(Dataset):
                 pixels = np.array(grayscale)
             # BRISC masks can encode foreground as either 1 or 255.
             binary = pixels > (0 if pixels.max() <= 1 else 127)
-            target = Image.new("1", (224, 224))
+            target = Image.new("1", (self.input_size, self.input_size))
             target.paste(Image.fromarray(binary).resize(size, Image.Resampling.NEAREST), offset)
             mask = torch.from_numpy(np.array(target)).unsqueeze(0)
             if not mask.any():

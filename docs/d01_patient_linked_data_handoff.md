@@ -1,0 +1,32 @@
+# D01 — Public dataset feasibility
+
+**3 December 2026. Public datasets only.** The metadata review is complete for the sources inspected. None establishes a suitable, patient-disjoint public cohort covering all four classes. Defer V01 and report the results already measured as slice-level research evidence. [Status tracker](mri_accuracy_improvement_roadmap.md)
+
+## Available evidence
+
+The local frozen BRISC manifest has 2,567 slice rows and zero populated source patient identifiers. The local BDNeuro audit has 5,941 slice rows and no patient or study key. These records support slice-level benchmarks with patient overlap unverified. The Phase 4 cohort was synthetic. [BRISC split manifest](../data/splits/brisc_grouped_v3_e02_masks.csv) · [BDNeuro audit](../data/extensions/external_audit/audit.csv) · [Phase 4 rehearsal](phase4_synthetic_validation_results.md)
+
+| Source | What the evidence supports | D01 decision |
+|---|---|---|
+| Cheng/Figshare v8 | The released data cover three tumor classes and include coded patient identifiers. Cheng also appears in BRISC's published upstream lineage. | Existing overlap and the missing no-tumor class rule out use as an independent four-class test for this project. [Versioned release](https://figshare.com/articles/dataset/brain_tumor_dataset/1512427/8) · [Prior provenance review](phase5_real_dataset_feasibility.md) |
+| OpenNeuro `ds006248` v1.0.0 | Verified 50 distinct coded participants and 50 coronal contrast-enhanced T1 volume paths in the public versioned repository. The publisher describes expert segmentation for pituitary adenomas. The BIDS description says CC0 and the same version's README says CC BY-NC 4.0. | Pituitary-only public lead. Eligibility and license remain unresolved for this project. [Versioned dataset](https://doi.org/10.18112/openneuro.ds006248.v1.0.0) · [Pinned BIDS description](https://raw.githubusercontent.com/OpenNeuroDatasets/ds006248/1b8ebd1f1171049c7f4258ea41933e7b8ee6c06e/dataset_description.json) · [Pinned README](https://raw.githubusercontent.com/OpenNeuroDatasets/ds006248/1b8ebd1f1171049c7f4258ea41933e7b8ee6c06e/README.md) · [Aggregate receipt](../output/d01_patient_linked_feasibility_20261203/openneuro_ds006248_metadata_receipt.json) |
+| Other public source records | UCSF-PDGM has a public index of 495 glioma patients and 501 exams. The prior BraTS screen leaves 199 single-class candidates with unresolved development overlap. Healthy-volunteer releases can inform acquisition comparisons. | These records cover narrower questions. A pooled cohort with one class per site can let scanner or preprocessing predict the label. An eligible no-tumor control needs appropriate acquisition and a documented complete-exam reference. [Prior UCSF audit](ucsf_pdgm_pilot_go_no_go.md) · [Controls assessment](phase5_real_dataset_feasibility.md) |
+| Restricted sources | The Taipei hospital study requires a data-use agreement and an ethics application. MR-RATE gates its files behind access terms. | Both routes are outside the public-only project scope. [Taipei study access conditions](https://medinform.jmir.org/2026/1/e78300/) · [MR-RATE terms](https://huggingface.co/datasets/Forithmus/MR-RATE) |
+
+The public OpenNeuro inspection used metadata and its file tree. The receipt contains aggregate counts and source hashes.
+
+## Public-only follow-up
+
+| Candidate | Checked evidence | V01 decision |
+|---|---|---|
+| Nickparvar Brain Tumor MRI v2 | Recounted the authors' public audit tables for all 7,200 slices. Of 1,600 publisher test slices, 1,269 shared a revised duplicate group with training, including all 400 no-tumor slices. The authors recovered 233 coded Figshare patients covering 4,846 tumor images. The no-tumor rows have zero recovered patient IDs. The strict test flag retained 74 glioma, 11 meningioma, 2 pituitary and 0 no-tumor slices. | Ineligible as an independent four-class test. BRISC reports Nickparvar as an upstream source. The duplicate counts apply to the **Nickparvar v2 publisher split**. The project's frozen BRISC and BDNeuro audits establish their own findings. [BRISC provenance](https://pmc.ncbi.nlm.nih.gov/articles/PMC12982668/) · [Upstream audit paper](https://www.mdpi.com/2075-4418/16/21/3485) · [Pinned public metadata](https://github.com/linhduongtuan/brain-tumor-qml/tree/9add2665ec28e297faca67fd3ade0465b2f503b9/results/revision) · [Local recount](../output/d01_public_source_recheck_20261203/nickparvar_v2_receipt.json) |
+| Brain MRI ND-5 | The publisher lists 17,888 images across the four target classes and reports merging and resizing five earlier datasets. Its listed 3,064-image MAT-format source matches the public description of Cheng, a documented BRISC upstream source. File access is by request. | The published provenance and access route leave it ineligible for the public-only independent test. [Publisher dataset record](https://www.archelab.org/datasets/brain-mri-nd-5) · [BRISC provenance](https://pmc.ncbi.nlm.nih.gov/articles/PMC12982668/) |
+| UTSW-Glioma v1 | TCIA lists 625 subjects, adult preoperative post-contrast T1 and associated diagnosis metadata under CC BY 4.0. These are catalog counts. | Public single-class source for a separately scoped glioma study. Four-class coverage and independence from the frozen development data remain unresolved. [TCIA release and use terms](https://www.cancerimagingarchive.net/collection/utsw-glioma/) |
+
+The follow-up saved only aggregate verification evidence from the upstream audit. It used public source records and produced no new model performance results.
+
+## Public-data criteria for reopening V01
+
+Reopen evaluation if a public release has clear research-use terms, documented patient and study identifiers, appropriate acquisition and reference labels for all four classes, including clinically reviewed no-tumor exams. The public provenance must support separating new patients from development patients. Use exact and near-duplicate checks alongside patient linkage. Reserve disjoint development, calibration and test partitions before candidate selection. [Partition and freeze procedure](patient_level_evaluation_protocol.md#partition-and-freeze-procedure)
+
+Until then, report the frozen BRISC and screened BDNeuro historical outcomes as slice-level results. Report R03, M01 and M02 as development experiments. Accuracy on independent patients and the 98–99% target remain unverified.

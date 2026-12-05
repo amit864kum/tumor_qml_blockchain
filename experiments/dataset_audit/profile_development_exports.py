@@ -9,6 +9,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+if __package__:
+    from .overlap_screen import protected_development_groups
+else:
+    from overlap_screen import protected_development_groups
+
 
 ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / 'output/mri_final_working'
@@ -52,16 +57,14 @@ def main():
     linked = {row['left'] for row in pairs if row['comparison'] in ('train-test', 'val-test')}
     failure = 'train/meningioma/meningioma_train_00015.jpg'
     protected = [r for r in external if r['publisher_split'] == 'test' or r['relative_path'] == failure]
-    blocked_file = {r['file_sha256'] for r in protected}
-    blocked_pixels = {r['pixel_sha256'] for r in protected}
-    groups = {r['leakage_group_id'] for r in manifest if r['file_sha256'] in blocked_file or
-              r['decoded_pixel_sha256'] in blocked_pixels or r['final_split'] == 'test'}
+    brisc_root = ROOT / 'data/raw/brisc2025/brisc2025'
+    groups = protected_development_groups(manifest, protected, brisc_root)
     brisc = [row for row in manifest if row['final_split'] in ('train', 'validation') and
              row['leakage_group_id'] not in groups]
     bd = [row for row in external if row['publisher_split'] in ('train', 'val') and row['eligible'] == 'True'
           and row['relative_path'] not in linked | {failure}]
     out = {'scope': 'Descriptive development exports only. Brightness is on native 8-bit grayscale, excluding values <=12 for foreground summaries.',
-           'brisc': profile(brisc, ROOT / 'data/raw/brisc2025/brisc2025', 'class_label'),
+           'brisc': profile(brisc, brisc_root, 'class_label'),
            'bdneuro': profile(bd, ROOT / 'data/raw/bdneuro_mri_v9', 'class_label')}
     path = ROOT / 'output/mri_weighted_readout_development/development_export_profile.json'
     path.write_text(json.dumps(out, indent=2) + '\n', encoding='utf-8')

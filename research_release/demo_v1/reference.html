@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tumor catalog and treatment reference</title>
+<style>
+  :root { color-scheme: light; color: #142529; background: #f1f6f6; font: 1rem/1.55 system-ui, sans-serif; }
+  body { max-width: 80rem; margin: auto; padding: clamp(1rem, 3vw, 2rem); }
+  h1, h2, h3 { line-height: 1.15; }
+  a { color: #095a55; overflow-wrap: anywhere; }
+  .notice { background: #fff8e8; border-left: .25rem solid #96600c; padding: .75rem 1rem; }
+  main { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+  section { background: white; padding: 1.1rem; border: 1px solid #ccd9d9; border-radius: .7rem; }
+  #filters, .age { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+  article { padding: .8rem 0; border-top: 1px solid #ccd9d9; overflow-wrap: anywhere; }
+  label, dt { display: block; font-weight: 650; }
+  dd { margin: 0 0 .55rem; white-space: pre-wrap; }
+  input, select, button { font: inherit; padding: .45rem; border-radius: .3rem; }
+  input:not([type=checkbox]), select { width: 100%; box-sizing: border-box; margin-bottom: .55rem; border: 1px solid #788f92; }
+  button { background: #12665e; color: #fff; border: 0; margin-top: .6rem; }
+  summary { cursor: pointer; font-weight: 650; }
+  [hidden] { display: none; }
+  :focus-visible { outline: 3px solid #1559a3; outline-offset: 2px; }
+  @media (max-width: 55rem) { main { grid-template-columns: 1fr; } }
+  @media (max-width: 32rem) { #filters { grid-template-columns: 1fr; } }
+</style>
+<header>
+  <a href="/">MRI classification</a>
+  <h1>Tumor catalog and treatment reference</h1>
+  <p class="notice">Educational research prototype. Treatment options require clinician interpretation. Use fictional cases only.</p>
+  <p id="mri-context" hidden></p>
+  <ul id="mri-families" hidden></ul>
+  <details>
+    <summary>What the MRI model can report</summary>
+    <dl id="mri-scope"></dl>
+  </details>
+  <p id="reference-status" role="status"></p>
+</header>
+<main id="reference-content" hidden>
+  <section id="catalog" aria-labelledby="catalog-title">
+    <h2 id="catalog-title">Educational reference browser</h2>
+    <label for="search">Search diagnoses, scenarios or medicines</label>
+    <input id="search" type="search">
+    <div id="filters"></div>
+    <p id="count" role="status"></p>
+    <div id="scenarios"></div>
+    <details id="research" hidden>
+      <summary>Research-only scenarios and mixed-evidence references</summary>
+      <div id="research-records"></div>
+    </details>
+    <details id="supportive" hidden>
+      <summary>Supportive care references</summary>
+      <div id="supportive-records"></div>
+    </details>
+    <details id="evidence-index">
+      <summary>Evidence index</summary>
+      <div id="source-index"></div>
+      <div id="paper-index"></div>
+    </details>
+  </section>
+  <section aria-labelledby="match-title">
+    <h2 id="match-title">Treatment options for clinician review</h2>
+    <form id="match-form">
+      <label for="clinical-diagnosis">Clinician-confirmed diagnosis for the fictional case</label>
+      <select id="clinical-diagnosis" required></select>
+      <label for="clinical-scenario">Reference scenario</label>
+      <select id="clinical-scenario" required></select>
+      <p id="rule-availability"></p>
+      <div id="case-fields"></div>
+      <label><input type="checkbox" id="confirmed" required> A clinician confirmed this diagnosis in the fictional case.</label>
+      <button type="submit">Match reference scenarios</button>
+    </form>
+    <p id="match-status" role="status"></p>
+    <div id="match-result"></div>
+  </section>
+</main>
+<script src="/tumor-reference/page.js" defer></script>
+</html>

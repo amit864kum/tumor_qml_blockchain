@@ -6,7 +6,7 @@ import re
 
 from .adjudication import load_partition, make_queue, review_report, validate_ledger
 from .manifest import MANIFEST_SCHEMA, load_inventory
-from .schema import (CLASSES, NOTICE, PARTITIONS, SCOPE, digest, encode, enum, envelope, fields,
+from .schema import (CLASSES, NOTICE, SCOPE, digest, encode, enum, envelope, fields,
                      number, require, sha, synthetic_id, utc)
 
 

@@ -4,6 +4,23 @@
 
 The local research application and the recorded nine-run minimum study are complete for demonstration. The original proposal's full experiment grid is incomplete. The reduced study scope was documented before historical test scoring under delegated technical review. University or supervisor approval of the reduction was unavailable for verification. [Original proposal](01_Research_Proposal_and_Problem_Statement.md) · [Recorded scope](../output/mri_final_working/data/e03/study_scope.md)
 
+## Supervisor sign-off for the current demonstration
+
+**Prepared 4 December 2026. Decision pending.** The current demo combines four-class MRI slice classification with an evidence-linked treatment reference. It uses the frozen seed-53 hybrid and the recorded abstention policy. The reference browser imports 65 treatment scenarios and the matching form uses a separate clinician-confirmed fictional diagnosis. Four scenarios have provisional matching rules. Software checks passed, and clinical validation remains outstanding. [Launch and walkthrough](final_project_demo_guide.md) · [Catalog and rule coverage](tumor_reference.md) · [114 regression tests](../output/medical_reference_import_20261203/regression-final.xml) · [4 December replay](../output/meningioma_00201_check_20261204/verification.json)
+
+| Decision for the supervisor | Evidence for the decision |
+|---|---|
+| Does the recorded nine-run minimum satisfy the experimental requirement? | The wider proposal has 55 of 72 runs verified. The report distinguishes historical BRISC and screened BDNeuro results from independent patient evaluation. [Recorded scope](../output/mri_final_working/data/e03/study_scope.md) · [Experiment inventory](../output/mri_final_working/reproducibility/root_training_status.json) |
+| Does the educational reference and fictional-case matching satisfy the medicine requirement? | The catalog shows citations, checks separately supplied fictional context, withholds matches when required information is missing and leaves clinical interpretation to a clinician. [Treatment verification](../output/medical_reference_import_20261203/browser.json) |
+| What title or subtitle should appear on the university report? | Proposed subtitle is *Four-Class Brain MRI Slice Classification and Educational Treatment Reference*. |
+
+**Supervisor record**
+
+- Decision on the nine-run scope and medicine requirement: ____________________
+- Approved title or subtitle: ____________________
+- Any remaining requirement and its rubric reference: ____________________
+- Supervisor name, decision date and signature or approval reference: ____________________
+
 ## Original objectives and acceptance evidence
 
 | Proposal item | Status | Evidence and remaining scope |
@@ -67,8 +84,8 @@ Seven retrospectively selected BDNeuro examples reproduced the frozen evaluator 
 
 ## Demonstration and submission checklist
 
-1. **Run the demo.** Extract the package, follow the pinned Windows instructions, and verify `mri-final-research-v1`, `resnet50_M8_seed53` and both frozen-match flags at `/status`. Use the supplied synthetic examples to show input rejection and separate single, batch and reviewed-panel workflows. Use the retrospective audit as the real-image example with both correct and incorrect results. [Launch](final_project_release_guide.md) · [Demo guide](final_project_demo_guide.md) · [Fresh test record](final_submission_test_report.md)
-2. **Confirm required scope with the supervisor.** Obtain written confirmation that the nine-run minimum and the educational information module satisfy the university rubric. Confirm the project title or approved scope subtitle. If a mandatory software deliverable is claimed outside the original proposal, obtain the exact written requirement.
+1. **Run the current demo.** Use the pinned Python environment and launch from the project checkout with the four CSVs in `data/medical_reference/`. Verify `mri-core-demo-v1`, `resnet50_M8_seed53` and both frozen-match flags at `/status`. Show the MRI upload, an abstention and the separate treatment catalog. The archived portable ZIP predates the CSV catalog. [Launch](../README.md#run-the-tumor-detection-and-medicine-demo) · [Demo guide](final_project_demo_guide.md) · [Treatment reference](tumor_reference.md)
+2. **Record the supervisor's scope decision.** Use the sign-off section above to capture the university's decision on the experimental scope, medicine requirement and title. Record the rubric reference for any additional deliverable.
 3. **Complete university records.** Add candidate, supervisor and institutional details, any required signatures or declarations, and the institution's actual ethics and dataset-use determination. Review permissions for any sharing of code, weights, derived records, citations and figures. Submit the approved ZIP and manuscript through the university's method.
 4. **Prepare the conference version separately.** Confirm venue, article type and any prior submission. Supply author order, affiliations, contributions, correspondence, funding, conflicts, AI-assistance statement if required, and accurate ethics/data/code-availability statements. Apply the selected venue's template, check the final PDF and obtain all-author approval.
 5. **Limit claims to the evidence.** Keep patient-independent clinical evaluation, clinical decision support, quantitative area and further training outside the current demonstration. These require appropriate new data, review and authorization. [Research gates](phase5_remaining_clinical_validation_blockers.md) · [Future experiment decision](phase8_pooling_experiment_go_no_go.md)

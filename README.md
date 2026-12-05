@@ -1,6 +1,22 @@
 # Tumor Detection and Medicine Recommendation Using Quantum Machine Learning
 
-Research project on four-class brain MRI classification using tumor-focused attention, background consistency, and matched classical and simulated quantum heads.
+Research project combining a four-class hybrid quantum-classical brain MRI classifier and an evidence-based medicine-options demo.
+
+## Run the tumor detection and medicine demo
+
+Use the pinned Python 3.12 study environment. The detector uses the frozen seed-53 ResNet-50 model with a simulated four-qubit circuit. The education panel requires a clinician-confirmed diagnosis. The separate rule engine uses bundled fictional cases to show treatment options for specialist discussion. [Windows setup](docs/final_project_release_guide.md)
+
+```powershell
+python -B 'D:/Tumor_quantam_machine_learning/research_release/demo_v1/launch.py' --port 8511
+```
+
+Open the MRI page to use the bundled fictional-case demo or the new **Tumor catalog and treatment reference**. Run the updated catalog from this checkout. The portable demo ZIP contains the earlier verified demonstration. [MRI page](http://127.0.0.1:8511/) · [Demo guide](docs/final_project_demo_guide.md) · [Archived demo ZIP](output/Tumor_Detection_Medicine_Demo_v1.zip)
+
+### Tumor catalog and treatment reference
+
+The frozen QML checkpoint supports four slice labels: glioma, meningioma, pituitary and no tumor. The separate catalog imports 65 treatment scenarios, 3 supportive-care rows, 69 source records and 19 paper summaries from `data/medical_reference/`. Use `--reference-dir` to select a different directory. The catalog makes validated records searchable by diagnosis, population, clinical setting, medicine role and evidence status.
+
+Context matching uses independently confirmed fictional diagnoses and structured inputs for the selected scenario. Add explicit rules in `clinical_rules.json` to enable matches. Unconfigured, ambiguous and research-only scenarios stay available for educational browsing or specialist review as appropriate. The interface makes no prescribing decisions. If model loading fails, the reference remains accessible and the MRI screen reports **Prediction unavailable**. [Import, rules and verification instructions](docs/tumor_reference.md)
 
 ## Frozen research baseline
 
@@ -54,17 +70,7 @@ python -m pytest -q
 
 The existing study uses `data/splits/brisc_grouped_v3_e02_masks.csv` and the extracted release under `data/raw/brisc2025/brisc2025/`. Access the separate educational module with `python -m tfbi_hqml.clinical_information --label glioma`. Current execution state is in `data/extensions/poststudy_status.json`, `queue_status.json`, and `remaining_work_status.json`.
 
-## MRI analysis application
-
-Use `mri-final-research-v1` for the final-year demonstration. The launcher resolves and verifies the frozen seed-53 model, policy and Phase 3 input guard before serving. Use the Python 3.12 study environment or follow the pinned setup in the [Windows release guide](docs/final_project_release_guide.md).
-
-```powershell
-python -B 'D:/Tumor_quantam_machine_learning/research_release/final_v1/launch.py'
-```
-
-Open [the final research application](http://127.0.0.1:8510/) and follow the [demo guide](docs/final_project_demo_guide.md). Use `--verify-only` to check the build without starting the server. Port 8503 and the legacy commands remain available for [historical reproduction](docs/phase1_reproduction.md).
-
-### Single-slice tumor area
+## Supplementary research on single-slice tumor area
 
 The application uses a separate tumor segmentation checkpoint at `data/slice_segmentation/tumor_segmenter.pt`. Reproduce it with `python experiments/train_slice_segmentation.py`. The script trains on audited BRISC training pairs and reports Dice, IoU, and area errors on the audited positive validation slices. The frozen internal test split remains locked. The tumor overlay is experimental.
 

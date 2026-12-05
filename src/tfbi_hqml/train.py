@@ -205,12 +205,15 @@ def train(args, *, model_factory=None, extension_identity=None):
     recovery_path = run_dir / "last_epoch.pt"
     resume = getattr(args, "resume", False)
     recoverable = resume or getattr(args, "save_last_epoch", False)
+    include_mask = args.variant in MASK_VARIANTS
+    include_background = args.variant in BACKGROUND_VARIANTS
+    uses_protected_loss = include_mask or include_background
     experimental_window_loss = getattr(args, "experimental_window_loss", False)
     if experimental_window_loss:
         future_root = (Path(__file__).resolve().parents[2] / "experiments/future_runs").resolve()
         if run_dir == future_root or not run_dir.is_relative_to(future_root) or run_dir.exists():
             raise ValueError("Experimental window loss requires a new directory under experiments/future_runs")
-        if recoverable or args.variant not in MASK_VARIANTS | BACKGROUND_VARIANTS:
+        if recoverable or not uses_protected_loss:
             raise ValueError("Experimental window loss requires a fresh mask or background variant without recovery")
     artifacts = ("best.pt", "history.json", "best_validation_predictions.csv",
                  "best_validation_metrics.json", "last_epoch.pt")
@@ -251,9 +254,6 @@ def train(args, *, model_factory=None, extension_identity=None):
             raise ValueError("Supplementary metadata cannot override core provenance")
         identity.update(extension_identity)
     review_hash = None
-    include_mask = args.variant in MASK_VARIANTS
-    include_background = args.variant in BACKGROUND_VARIANTS
-    uses_protected_loss = include_mask or include_background
     include_consistency = include_background and not control
     if uses_protected_loss:
         if not any(mask is not None for _, _, mask in datasets["train"].records):

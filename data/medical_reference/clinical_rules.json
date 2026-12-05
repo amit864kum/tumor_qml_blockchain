@@ -1,0 +1,541 @@
+{
+  "schema_version": 1,
+  "reference_sha256": {
+    "brain_tumor_research_papers.csv": "14e126c160397c85c35321412fe29ba8b0bbd9fd292e01b576e808f4b02b1a54",
+    "brain_tumor_sources.csv": "b1a18f557b8c102b580c313045243389f21a325cffc28b6a82f7116d0765e203",
+    "brain_tumor_supportive_medicines.csv": "598ac86975c65df98577064e628f1a9ed3c8fd4482383a9eeffdc4ea6922f390",
+    "brain_tumor_types_and_medicines.csv": "614452383e65efe1233a0df4e86c8f657f4cc13b03c3118f9b11303904be45a3"
+  },
+  "fields": {
+    "age": {
+      "label": "Age",
+      "type": "age"
+    },
+    "population": {
+      "label": "Clinician-confirmed age group",
+      "type": "choice",
+      "values": [
+        "pediatric",
+        "adult"
+      ]
+    },
+    "braf": {
+      "label": "Documented BRAF alteration",
+      "type": "choice",
+      "values": [
+        "V600E",
+        "other BRAF V600 mutation",
+        "BRAF fusion or rearrangement",
+        "negative"
+      ]
+    },
+    "systemic_therapy": {
+      "label": "Systemic therapy needed, as assessed by the clinician",
+      "type": "choice",
+      "values": [
+        "yes",
+        "no"
+      ]
+    },
+    "disease_setting": {
+      "label": "Documented disease setting",
+      "type": "choice",
+      "values": [
+        "initial",
+        "relapsed",
+        "refractory"
+      ]
+    },
+    "prior_systemic_therapy": {
+      "label": "Prior systemic therapy documented",
+      "type": "choice",
+      "values": [
+        "yes",
+        "no"
+      ]
+    },
+    "progression": {
+      "label": "Radiographic progression documented",
+      "type": "choice",
+      "values": [
+        "yes",
+        "no"
+      ]
+    },
+    "meningioma_grade": {
+      "label": "Clinician-confirmed CNS WHO grade",
+      "type": "choice",
+      "values": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    "local_assessment": {
+      "label": "Symptoms, growth and location assessed",
+      "type": "choice",
+      "values": [
+        "completed",
+        "incomplete"
+      ]
+    },
+    "hormone_subtype": {
+      "label": "Clinician-confirmed hormone subtype",
+      "type": "choice",
+      "values": [
+        "nonfunctioning",
+        "prolactinoma",
+        "other functioning subtype"
+      ]
+    },
+    "pituitary_evaluation": {
+      "label": "Hormone evaluation and MRI reviewed",
+      "type": "choice",
+      "values": [
+        "completed",
+        "incomplete"
+      ]
+    },
+    "visual_assessment": {
+      "label": "Visual field assessment, when indicated",
+      "type": "choice",
+      "values": [
+        "completed",
+        "not_applicable",
+        "incomplete"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "scenario_id": "P04",
+      "mode": "reference",
+      "review_status": "provisional",
+      "reviewed_on": "2026-12-03",
+      "required_inputs": [
+        "age",
+        "population",
+        "braf",
+        "systemic_therapy"
+      ],
+      "match": {
+        "age": {
+          "min_months": 12
+        },
+        "population": [
+          "pediatric"
+        ],
+        "braf": [
+          "V600E"
+        ],
+        "systemic_therapy": [
+          "yes"
+        ]
+      },
+      "exclude": [],
+      "conflicts": [],
+      "source_ids": [
+        "P-S02"
+      ],
+      "missing_information": "Document age, pediatric population, BRAF V600E and the clinician's assessment that systemic therapy is needed.",
+      "review_note": "U.S. FDA indication reference. The selected diagnosis must already be confirmed.",
+      "regimens": [
+        {
+          "name": "BRAF plus MEK inhibition",
+          "relation": "primary",
+          "phases": [
+            {
+              "name": "Combination",
+              "components": [
+                "Dabrafenib",
+                "Trametinib"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_id": "P05",
+      "mode": "reference",
+      "review_status": "provisional",
+      "reviewed_on": "2026-12-03",
+      "required_inputs": [
+        "age",
+        "braf",
+        "disease_setting",
+        "prior_systemic_therapy",
+        "progression"
+      ],
+      "match": {
+        "age": {
+          "min_months": 6
+        },
+        "braf": [
+          "V600E",
+          "other BRAF V600 mutation",
+          "BRAF fusion or rearrangement"
+        ],
+        "disease_setting": [
+          "relapsed",
+          "refractory"
+        ],
+        "prior_systemic_therapy": [
+          "yes"
+        ],
+        "progression": [
+          "yes"
+        ]
+      },
+      "exclude": [],
+      "conflicts": [],
+      "source_ids": [
+        "P-S03",
+        "P-S04"
+      ],
+      "missing_information": "Document age, qualifying BRAF alteration, relapsed or refractory setting, prior systemic therapy and radiographic progression.",
+      "review_note": "U.S. accelerated approval reference. This narrower demonstration also requires the source trial's documented prior systemic therapy and radiographic progression."
+    },
+    {
+      "scenario_id": "N01",
+      "mode": "no_routine_systemic_medicine",
+      "review_status": "provisional",
+      "reviewed_on": "2026-12-03",
+      "required_inputs": [
+        "disease_setting",
+        "meningioma_grade",
+        "local_assessment"
+      ],
+      "match": {
+        "disease_setting": [
+          "initial"
+        ],
+        "meningioma_grade": [
+          "1",
+          "2",
+          "3"
+        ],
+        "local_assessment": [
+          "completed"
+        ]
+      },
+      "exclude": [],
+      "conflicts": [],
+      "source_ids": [
+        "N-S01"
+      ],
+      "missing_information": "Document the initial setting, confirmed grade and assessment of symptoms, growth and location.",
+      "review_note": "Initial-management reference without a routine systemic option. Choice of local treatment stays with the specialist; no observation branch is selected."
+    },
+    {
+      "scenario_id": "N10",
+      "mode": "no_routine_systemic_medicine",
+      "review_status": "provisional",
+      "reviewed_on": "2026-12-03",
+      "required_inputs": [
+        "hormone_subtype",
+        "pituitary_evaluation",
+        "visual_assessment"
+      ],
+      "match": {
+        "hormone_subtype": [
+          "nonfunctioning"
+        ],
+        "pituitary_evaluation": [
+          "completed"
+        ],
+        "visual_assessment": [
+          "completed",
+          "not_applicable"
+        ]
+      },
+      "exclude": [],
+      "conflicts": [],
+      "source_ids": [
+        "N-S13"
+      ],
+      "missing_information": "Confirm the nonfunctioning subtype and document endocrine and MRI review, plus visual assessment or its clinical nonapplicability.",
+      "review_note": "This reference addresses antitumor treatment. Hormone replacement remains a separate endocrine question."
+    },
+    {
+      "scenario_id": "AG01",
+      "mode": "disabled",
+      "review_status": "provisional",
+      "reviewed_on": "2026-12-03",
+      "required_inputs": [],
+      "match": {},
+      "exclude": [],
+      "conflicts": [],
+      "source_ids": [
+        "AG-S07",
+        "AG-S03"
+      ],
+      "missing_information": "Requires specialist review before structured matching.",
+      "review_note": "Keep educational while integrated pathology, MGMT and functional assessment are unresolved in the rule schema.",
+      "regimens": [
+        {
+          "name": "Radiotherapy with temozolomide",
+          "relation": "primary",
+          "phases": [
+            {
+              "name": "Concurrent treatment",
+              "components": [
+                "Radiotherapy",
+                "Temozolomide"
+              ]
+            },
+            {
+              "name": "Adjuvant treatment",
+              "components": [
+                "Temozolomide"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_id": "AG06",
+      "mode": "disabled",
+      "review_status": "provisional",
+      "reviewed_on": "2026-12-03",
+      "required_inputs": [],
+      "match": {},
+      "exclude": [],
+      "conflicts": [],
+      "source_ids": [
+        "AG-S04",
+        "AG-S01"
+      ],
+      "missing_information": "Requires specialist review before structured matching.",
+      "review_note": "Requires review of postoperative timing, demonstrated susceptible IDH alteration, prior therapy, liver function and the U.S. label versus adult guideline scope."
+    },
+    {
+      "scenario_id": "AG10",
+      "mode": "disabled",
+      "review_status": "provisional",
+      "reviewed_on": "2026-12-03",
+      "required_inputs": [],
+      "match": {},
+      "exclude": [],
+      "conflicts": [],
+      "source_ids": [
+        "AG-S04",
+        "AG-S01"
+      ],
+      "missing_information": "Requires specialist review before structured matching.",
+      "review_note": "Requires review of postoperative timing, 1p/19q codeletion, susceptible IDH alteration, prior therapy and other source qualifications."
+    },
+    {
+      "scenario_id": "AG13",
+      "mode": "disabled",
+      "review_status": "provisional",
+      "reviewed_on": "2026-12-03",
+      "required_inputs": [],
+      "match": {},
+      "exclude": [],
+      "conflicts": [],
+      "source_ids": [
+        "AG-S05",
+        "AG-S11"
+      ],
+      "missing_information": "Requires specialist review before structured matching.",
+      "review_note": "Requires review of H3 K27M confirmation, age, documented progression after prior therapy, and label versus efficacy-cohort distinctions."
+    },
+    {
+      "scenario_id": "N06",
+      "mode": "disabled",
+      "review_status": "provisional",
+      "reviewed_on": "2026-12-03",
+      "required_inputs": [],
+      "match": {},
+      "exclude": [],
+      "conflicts": [],
+      "source_ids": [
+        "N-S04",
+        "N-S05"
+      ],
+      "missing_information": "Requires specialist review before structured matching.",
+      "review_note": "Hormone-control reference. Requires review of prolactinoma confirmation, differential causes, clinical context and vision assessment.",
+      "regimens": [
+        {
+          "name": "Cabergoline",
+          "relation": "primary",
+          "phases": [
+            {
+              "name": "Hormone control",
+              "components": [
+                "Cabergoline"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Bromocriptine",
+          "relation": "alternative",
+          "phases": [
+            {
+              "name": "Hormone control",
+              "components": [
+                "Bromocriptine"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_id": "N19",
+      "mode": "disabled",
+      "review_status": "provisional",
+      "reviewed_on": "2026-12-03",
+      "required_inputs": [],
+      "match": {},
+      "exclude": [],
+      "conflicts": [],
+      "source_ids": [
+        "N-S19",
+        "N-S21",
+        "N-S22"
+      ],
+      "missing_information": "Requires specialist review before structured matching.",
+      "review_note": "Requires review of HER2 confirmation, prior metastatic treatment, CNS status and separate setting and safety assessment for each regimen.",
+      "regimens": [
+        {
+          "name": "Tucatinib regimen",
+          "relation": "primary",
+          "phases": [
+            {
+              "name": "Combination",
+              "components": [
+                "Tucatinib",
+                "Trastuzumab",
+                "Capecitabine"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Trastuzumab deruxtecan",
+          "relation": "alternative",
+          "phases": [
+            {
+              "name": "Separate treatment setting",
+              "components": [
+                "Trastuzumab deruxtecan"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_id": "P06",
+      "mode": "research_only",
+      "review_status": "provisional",
+      "reviewed_on": "2026-12-03",
+      "required_inputs": [],
+      "match": {},
+      "exclude": [],
+      "conflicts": [],
+      "source_ids": [
+        "P-S01",
+        "P-S05"
+      ],
+      "missing_information": "Requires specialist review before structured matching.",
+      "review_note": "This row contains investigational, off-label or mixed evidence. Read its original qualifications as an educational reference."
+    },
+    {
+      "scenario_id": "P13",
+      "mode": "research_only",
+      "review_status": "provisional",
+      "reviewed_on": "2026-12-03",
+      "required_inputs": [],
+      "match": {},
+      "exclude": [],
+      "conflicts": [],
+      "source_ids": [
+        "P-S08",
+        "P-S09",
+        "P-S14"
+      ],
+      "missing_information": "Requires specialist review before structured matching.",
+      "review_note": "This row contains investigational, off-label or mixed evidence. Read its original qualifications as an educational reference."
+    },
+    {
+      "scenario_id": "P21",
+      "mode": "research_only",
+      "review_status": "provisional",
+      "reviewed_on": "2026-12-03",
+      "required_inputs": [],
+      "match": {},
+      "exclude": [],
+      "conflicts": [],
+      "source_ids": [
+        "P-S01"
+      ],
+      "missing_information": "Requires specialist review before structured matching.",
+      "review_note": "This row contains investigational, off-label or mixed evidence. Read its original qualifications as an educational reference."
+    },
+    {
+      "scenario_id": "N05",
+      "mode": "research_only",
+      "review_status": "provisional",
+      "reviewed_on": "2026-12-03",
+      "required_inputs": [],
+      "match": {},
+      "exclude": [],
+      "conflicts": [],
+      "source_ids": [
+        "N-S03"
+      ],
+      "missing_information": "Requires specialist review before structured matching.",
+      "review_note": "This row contains investigational, off-label or mixed evidence. Read its original qualifications as an educational reference."
+    },
+    {
+      "scenario_id": "N13",
+      "mode": "research_only",
+      "review_status": "provisional",
+      "reviewed_on": "2026-12-03",
+      "required_inputs": [],
+      "match": {},
+      "exclude": [],
+      "conflicts": [],
+      "source_ids": [
+        "N-S16"
+      ],
+      "missing_information": "Requires specialist review before structured matching.",
+      "review_note": "This row contains investigational, off-label or mixed evidence. Read its original qualifications as an educational reference."
+    },
+    {
+      "scenario_id": "N14",
+      "mode": "research_only",
+      "review_status": "provisional",
+      "reviewed_on": "2026-12-03",
+      "required_inputs": [],
+      "match": {},
+      "exclude": [],
+      "conflicts": [],
+      "source_ids": [
+        "N-S17"
+      ],
+      "missing_information": "Requires specialist review before structured matching.",
+      "review_note": "This row contains investigational, off-label or mixed evidence. Read its original qualifications as an educational reference."
+    },
+    {
+      "scenario_id": "N16",
+      "mode": "research_only",
+      "review_status": "provisional",
+      "reviewed_on": "2026-12-03",
+      "required_inputs": [],
+      "match": {},
+      "exclude": [],
+      "conflicts": [],
+      "source_ids": [
+        "N-S18"
+      ],
+      "missing_information": "Requires specialist review before structured matching.",
+      "review_note": "This row contains investigational, off-label or mixed evidence. Read its original qualifications as an educational reference."
+    }
+  ]
+}

@@ -29,6 +29,9 @@ node_modules/
 /data/clinical_knowledge_base/*
 !/data/clinical_knowledge_base/sources.json
 !/data/clinical_knowledge_base/medicine_reference.json
+!/data/medical_reference/
+/data/medical_reference/*
+!/data/medical_reference/clinical_rules.json
 /experiments/runs/
 /experiments/future_runs/
 /docs/submission/author_declarations.json
